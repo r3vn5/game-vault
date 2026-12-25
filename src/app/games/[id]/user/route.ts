@@ -1,44 +1,68 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
-// جلب بيانات المستخدم لهذه اللعبة
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const email = request.nextUrl.searchParams.get("email");
-  if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 });
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id: idParam } = await params;
+    const email = request.nextUrl.searchParams.get("email");
 
-  const gameId = parseInt(params.id);
-  
-  const entry = await db.userGame.findUnique({
-    where: {
-      userId_gameId: {
-        userId: email, // نستخدم الإيميل كمعرف مؤقت
-        gameId: gameId,
+    if (!email) {
+      return NextResponse.json({ entry: null });
+    }
+
+    const gameId = parseInt(idParam);
+    if (isNaN(gameId)) {
+      return NextResponse.json({ error: "ID غير صالح" }, { status: 400 });
+    }
+
+    const user = await db.user.findUnique({ where: { email } });
+    if (!user) {
+      return NextResponse.json({ entry: null });
+    }
+
+    const entry = await db.userGame.findUnique({
+      where: {
+        userId_gameId: {
+          userId: user.id,
+          gameId: gameId,
+        },
       },
-    },
-  });
+    });
 
-  return NextResponse.json({ entry });
+    return NextResponse.json({ entry });
+  } catch (error) {
+    console.error("Error fetching user game entry:", error);
+    return NextResponse.json({ entry: null });
+  }
 }
 
-// حفظ/تحديث بيانات المستخدم للعبة
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id: idParam } = await params;
     const body = await request.json();
     const { email, rating, hours, review, status } = body;
-    const gameId = parseInt(params.id);
+    const gameId = parseInt(idParam);
 
     if (!email) {
       return NextResponse.json({ error: "البريد الإلكتروني مطلوب" }, { status: 400 });
     }
 
-    // البحث عن المستخدم أو إنشاؤه
+    if (isNaN(gameId)) {
+      return NextResponse.json({ error: "ID غير صالح" }, { status: 400 });
+    }
+
     const user = await db.user.upsert({
       where: { email },
       update: {},
       create: { email },
     });
-
-    // حفظ/تحديث entry
+    
     const entry = await db.userGame.upsert({
       where: {
         userId_gameId: {
