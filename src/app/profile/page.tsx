@@ -110,18 +110,43 @@ export default function ProfilePage() {
 
   // ✅ رفع صورة من الجهاز
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, field: "image" | "banner") {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const maxDim = field === "banner" ? 1200 : 300;
-      const base64 = await compressImage(file, maxDim);
-      setFormData((f) => ({ ...f, [field]: base64 }));
-      setMessage(field === "banner" ? "🖼️ تم اختيار البنر" : "🖼️ تم اختيار الصورة");
-      setTimeout(() => setMessage(""), 2000);
-    } catch {
-      setMessage("❌ فشل رفع الصورة");
-    }
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  try {
+    setMessage("⏳ جاري رفع الصورة...");
+    
+    // تحويل الملف إلى base64
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      
+      // استدعاء API الرفع الجديد
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64 }),
+      });
+      
+      const data = await res.json();
+      
+      if (data.url) {
+        // تحديث الحالة بالرابط الجديد
+        setFormData((f) => ({ ...f, [field]: data.url }));
+        setMessage("✅ تم رفع الصورة بنجاح!");
+        
+        // حفظ الرابط في قاعدة البيانات فوراً
+        await saveProfile(new Event("submit") as any); 
+      } else {
+        setMessage("❌ فشل رفع الصورة");
+      }
+    };
+    reader.readAsDataURL(file);
+  } catch (error) {
+    console.error(error);
+    setMessage("❌ خطأ في الاتصال");
   }
+}
 
   async function saveProfile(e: FormEvent) {
     e.preventDefault();
