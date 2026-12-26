@@ -1,8 +1,8 @@
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 
 export async function getCurrentUser() {
-  const { data: session } = await auth.getSession();
+  const { data: session } = await getAuth().getSession();
   const identity = session?.user;
   if (!identity?.email) return null;
 
