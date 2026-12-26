@@ -91,7 +91,23 @@ export async function searchAndSaveGames(term: string) {
   ]);
   const usedRawgIds = new Set<number>();
   return Promise.all(igdbGames.map(async (game) => {
-    const rawg = matchRawg(game, rawgGames, usedRawgIds);
+    let rawg = matchRawg(game, rawgGames, usedRawgIds);
+    // Reuse legacy RAWG-only rows instead of inserting a second row with the same unique rawgId.
+    if (rawg) {
+      const [existingByRawg, existingByIgdb] = await Promise.all([
+        db.game.findUnique({ where: { rawgId: rawg.id }, select: { id: true, igdbId: true } }),
+        db.game.findUnique({ where: { igdbId: game.id }, select: { id: true } }),
+      ]);
+      if (existingByRawg && existingByIgdb && existingByRawg.id !== existingByIgdb.id) {
+        // Both IDs already belong to different rows; don't violate the RAWG unique constraint.
+        rawg = null;
+      } else if (existingByRawg && !existingByIgdb && !existingByRawg.igdbId) {
+        // Link the existing RAWG row to IGDB; the following upsert will enrich that same row.
+        await db.game.update({ where: { id: existingByRawg.id }, data: { igdbId: game.id } });
+      } else if (existingByRawg && existingByRawg.igdbId !== game.id) {
+        rawg = null;
+      }
+    }
     const developers = game.involved_companies?.filter((item) => item.developer).map((item) => item.company?.name).filter(Boolean) ?? [];
     const publishers = game.involved_companies?.filter((item) => item.publisher).map((item) => item.company?.name).filter(Boolean) ?? [];
     const releaseDate = game.first_release_date ? new Date(game.first_release_date * 1000) : rawg?.released ? new Date(rawg.released) : null;
