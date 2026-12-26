@@ -77,7 +77,7 @@ export default function ProfilePage() {
     }
   }
 
-  // ✅ دالة رفع الصور الصحيحة
+  // ✅ دالة رفع الصور الصحيحة (داخل المكون)
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, field: "image" | "banner") {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -112,7 +112,7 @@ export default function ProfilePage() {
     }
   }
 
-  // ✅ دالة حفظ البروفايل الصحيحة
+  // ✅ دالة حفظ البروفايل الصحيحة (داخل المكون)
   async function saveProfile(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
