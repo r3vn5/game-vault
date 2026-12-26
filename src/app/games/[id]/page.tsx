@@ -34,7 +34,7 @@ function Tags({ title, values }: { title: string; values: string[] }) {
   if (!values?.length) return null;
   return <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5">
     <h2 className="font-bold text-white mb-3">{title}</h2>
-    <div className="flex flex-wrap gap-2">{values.map((value) => <span key={value} className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)]">{value}</span>)}</div>
+    <div className="flex flex-wrap gap-2">{values.map((value, index) => <span key={`${value}-${index}`} className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)]">{value}</span>)}</div>
   </section>;
 }
 
