@@ -44,7 +44,7 @@ function GameCard({ game }: { game: Game }) {
       <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{year ?? "موعد الإصدار غير محدد"}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {game.igdbRating != null && <span className="score-chip score-igdb">IGDB {Math.round(game.igdbRating)}</span>}
-        {game.rawgRating != null && <span className="score-chip">RAWG {game.rawgRating.toFixed(1)}</span>}
+        {game.rawgRating != null && <span className="score-chip">RAWG {game.rawgRating.toFixed(1)}</span>}{game.metacritic != null && <span className="score-chip score-metacritic">MC {game.metacritic}</span>}
       </div>
     </div>
   </Link>;
