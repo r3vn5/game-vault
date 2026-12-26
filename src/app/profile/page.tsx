@@ -148,16 +148,40 @@ export default function ProfilePage() {
   }
 }
 
-  async function saveProfile(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setMessage("");
-    try {
-      const res = await fetch("/api/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+async function saveProfile(e: React.FormEvent) {
+  e.preventDefault();
+  setSaving(true);
+  setMessage("");
+
+  try {
+    const res = await fetch("/api/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: formData.email,
+        name: formData.name,
+        image: formData.image, // رابط الصورة الجديد من ImgBB
+        banner: formData.banner, // رابط البنر الجديد
+        bio: formData.bio,
+        favoriteGenre: formData.favoriteGenre,
+      }),
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      setUser(data.user);
+      setMessage("✅ تم حفظ بياناتك وصورك بنجاح!");
+      setTimeout(() => setMode("view"), 1500);
+    } else {
+      setMessage("❌ " + (data.error || "فشل الحفظ"));
+    }
+  } catch (error) {
+    console.error(error);
+    setMessage("❌ فشل الاتصال بالخادم");
+  } finally {
+    setSaving(false);
+  }
+}
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("arcade_user_email", formData.email);
