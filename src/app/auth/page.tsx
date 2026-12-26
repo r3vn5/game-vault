@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth/client";
 
 type Mode = "signin" | "signup" | "verify" | "forgot" | "reset";
 
-export default function AuthPage() {
+function AuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>("signin");
@@ -96,4 +96,13 @@ export default function AuthPage() {
       {(mode === "signin" || mode === "signup") && <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setNotice(""); }} className="w-full mt-5 text-sm text-[var(--color-accent)]">{mode === "signin" ? "ما عندك حساب؟ أنشئ حساباً" : "عندك حساب؟ سجّل الدخول"}</button>}
     </section>
   </main>;
+}
+
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)] px-4"><p className="text-[var(--color-text-secondary)]">جاري تحميل صفحة الحساب...</p></main>}>
+      <AuthForm />
+    </Suspense>
+  );
 }
