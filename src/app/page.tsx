@@ -1,12 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Game = {
-  id: number; igdbId: number | null; name: string; summary: string | null;
-  releaseDate: string | null; coverUrl: string | null; genres: string[];
-  igdbRating: number | null; rawgRating: number | null; metacritic: number | null;
+  id: number; name: string; summary: string | null; releaseDate: string | null;
+  coverUrl: string | null; igdbRating: number | null; rawgRating: number | null; metacritic: number | null;
+};
+type Activity = {
+  id: string; rating: number | null; hours: number | null; review: string | null;
+  user: { id: string; name: string | null; image: string | null };
+  game: { id: number; name: string; coverUrl: string | null; releaseDate: string | null };
 };
 
 const navItems = [
@@ -17,15 +21,8 @@ const navItems = [
   { href: "/messages", label: "الرسائل", icon: "✉" },
 ];
 
-const showcase = [
-  { name: "ELDEN RING", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_hero.jpg", tone: "from-amber-950/80" },
-  { name: "HOLLOW KNIGHT", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_hero.jpg", tone: "from-indigo-950/80" },
-  { name: "CONTROL", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/870780/library_hero.jpg", tone: "from-red-950/80" },
-  { name: "HADES", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/library_hero.jpg", tone: "from-orange-950/80" },
-];
-
 function Brand() {
-  return <Link href="/" className="flex items-center gap-3 group" aria-label="Game Vault home">
+  return <Link href="/" className="flex items-center gap-3" aria-label="Game Vault home">
     <span className="brand-mark"><span>G</span></span>
     <span className="text-lg font-black tracking-tight text-white">GAME<span className="text-[var(--color-accent)]">VAULT</span></span>
   </Link>;
@@ -36,7 +33,7 @@ function GameCard({ game }: { game: Game }) {
   return <Link href={`/games/${game.id}`} className="game-card group">
     <div className="game-cover">
       {game.coverUrl ? <img src={game.coverUrl} alt={game.name} loading="lazy" /> : <div className="cover-empty">NO COVER</div>}
-      <div className="cover-overlay"><span>عرض التفاصيل <span aria-hidden="true">↗</span></span></div>
+      <div className="cover-overlay"><span>عرض التفاصيل ↗</span></div>
       {game.metacritic != null && <span className="cover-score">{game.metacritic}</span>}
     </div>
     <div className="pt-3 px-0.5">
@@ -53,9 +50,26 @@ function GameCard({ game }: { game: Game }) {
 export default function Home() {
   const [query, setQuery] = useState("");
   const [games, setGames] = useState<Game[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [friendsCount, setFriendsCount] = useState(0);
+  const [feedLoading, setFeedLoading] = useState(true);
+  const [feedMessage, setFeedMessage] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/feed")
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "سجّل الدخول لعرض النشاط.");
+        if (active) { setActivities(data.activities || []); setFriendsCount(data.friendsCount || 0); }
+      })
+      .catch((error) => { if (active) setFeedMessage(error instanceof Error ? error.message : "تعذر تحميل النشاط."); })
+      .finally(() => { if (active) setFeedLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,68 +100,76 @@ export default function Home() {
       </div>
     </header>
 
-    <main className="site-main">
-      <section className="hero-section">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> مساحة اللاعب الشخصية</div>
-          <h1>كل لعبة لها<br /><span>حكاية.</span> احتفظ بها.</h1>
-          <p className="hero-description">اكتشف ألعابك القادمة، رتّب مكتبتك، قيّم تجاربك وشارك ذوقك مع أصدقائك. كل عالمك gaming بمكان واحد.</p>
-          <form onSubmit={search} className="hero-search">
-            <span className="search-symbol" aria-hidden="true">⌕</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن لعبة، سلسلة أو مطوّر..." aria-label="ابحث عن لعبة" />
-            <button type="submit" disabled={loading}>{loading ? <span className="loading-dot" /> : "بحث"} <span aria-hidden="true">↗</span></button>
-          </form>
-          <div className="hero-footnote"><span>✦</span> مدعوم ببيانات IGDB و RAWG وتقييمات Metacritic</div>
+    <main className="site-main home-feed-main">
+      <section className="home-welcome">
+        <div>
+          <span className="section-kicker">YOUR GAMING SOCIAL SPACE</span>
+          <h1>كل حكايات اللعب، <span>بمكان واحد.</span></h1>
+          <p>تابع إنجازات أصدقائك، اقرأ مراجعاتهم، واكتشف لعبتك القادمة.</p>
         </div>
-        <div className="hero-art" aria-label="مجموعة من أغلفة الألعاب">
-          <div className="art-glow" />
-          <div className="art-grid">
-            {showcase.map((game, i) => <div key={game.name} className={`art-tile art-tile-${i + 1}`}>
-              <img src={game.image} alt={game.name} />
-              <div className="art-shade" />
-              <span>{game.name}</span>
-            </div>)}
-          </div>
-          <div className="floating-note"><span className="note-star">✦</span><div><strong>YOUR GAME JOURNAL</strong><small>Track every adventure.</small></div></div>
-        </div>
-      </section>
-
-      <section className="value-strip" aria-label="مميزات Game Vault">
-        <div><span className="value-icon">▤</span><p><strong>مكتبتك</strong><small>كل ألعابك منظمة</small></p></div>
-        <div><span className="value-icon">✳</span><p><strong>تقييمات متعددة</strong><small>قارن آراء اللاعبين والنقاد</small></p></div>
-        <div><span className="value-icon">♧</span><p><strong>مجتمعك</strong><small>تابع أصدقاءك واكتشف ذوقهم</small></p></div>
-        <div><span className="value-icon">✎</span><p><strong>مراجعاتك</strong><small>وثّق كل تجربة بطريقتك</small></p></div>
+        <form onSubmit={search} className="hero-search home-search">
+          <span className="search-symbol" aria-hidden="true">⌕</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن لعبة، سلسلة أو مطوّر..." aria-label="ابحث عن لعبة" />
+          <button type="submit" disabled={loading}>{loading ? <span className="loading-dot" /> : "بحث"} <span aria-hidden="true">↗</span></button>
+        </form>
       </section>
 
       {hasSearched ? <section className="results-section" aria-live="polite">
         <div className="section-heading">
           <div><span className="section-kicker">GAME DISCOVERY</span><h2>نتائج البحث <span>({games.length})</span></h2></div>
-          <button className="clear-search" onClick={() => { setHasSearched(false); setGames([]); setMessage(""); setQuery(""); }}>العودة للرئيسية ×</button>
+          <button className="clear-search" onClick={() => { setHasSearched(false); setGames([]); setMessage(""); setQuery(""); }}>العودة للنشاط ×</button>
         </div>
         {loading ? <div className="search-state"><span className="loading-dot" /> جاري البحث في مكتبة الألعاب...</div> : message ? <div className="search-state">{message}</div> : <div className="games-grid">{games.map(game => <GameCard key={game.id} game={game} />)}</div>}
-        {games.length > 0 && <p className="source-note">مصادر البيانات: IGDB · RAWG · <a href="https://www.metacritic.com/" target="_blank" rel="noreferrer">Metacritic</a></p>}
-      </section> : <section className="discover-section">
-        <div className="section-heading">
-          <div><span className="section-kicker">BUILT FOR YOUR BACKLOG</span><h2>ابدأ مجموعتك.</h2></div>
-          <p className="section-aside">مو مجرد قائمة ألعاب.<br />هذا سجلّ رحلتك كلاعب.</p>
-        </div>
-        <div className="discover-grid">
-          <Link href="/profile" className="discover-card discover-library">
-            <span className="discover-number">01 / LIBRARY</span><div className="discover-content"><span className="discover-icon">▤</span><h3>ابنِ مكتبتك</h3><p>ألعاب تنتظرها، ألعاب تعيشها، وتجارب خلصتها وتريد تتذكرها.</p><span className="discover-cta">افتح مكتبتك <b>↗</b></span></div>
-            <div className="library-decoration"><i /><i /><i /><i /></div>
-          </Link>
-          <Link href="/friends" className="discover-card discover-social">
-            <span className="discover-number">02 / COMMUNITY</span><div className="discover-content"><span className="discover-icon">♧</span><h3>اكتشف مجتمعك</h3><p>تابع اللاعبين، شوف شنو يلعبون، وتبادل التوصيات والآراء.</p><span className="discover-cta">اكتشف الأصدقاء <b>↗</b></span></div>
-            <div className="social-decoration"><span>G</span><span>V</span><span>✦</span></div>
-          </Link>
-          <Link href="/profile" className="discover-card discover-journal">
-            <span className="discover-number">03 / YOUR JOURNAL</span><div className="discover-content"><span className="discover-icon">✎</span><h3>خلّي رأيك يبقى</h3><p>قيّم ألعابك، اكتب مراجعاتك وسجّل ساعات اللعب وكل التفاصيل.</p><span className="discover-cta">اكتب أول مراجعة <b>↗</b></span></div>
-            <div className="journal-decoration">10<span>/</span>10</div>
-          </Link>
-        </div>
-      </section>}
-      <footer className="site-footer"><Brand /><p>صُنع للاعبين، حتى تبقى كل تجربة جزء من الحكاية.</p><span>GAME VAULT © 2026</span></footer>
+      </section> : <div className="feed-layout">
+        <section className="activity-column">
+          <div className="section-heading feed-heading">
+            <div><span className="section-kicker">FRIENDS ACTIVITY</span><h2>آخر ألعاب ختموها أصدقاؤك</h2></div>
+            <span className="feed-count">{friendsCount} أصدقاء</span>
+          </div>
+          {feedLoading ? <div className="feed-empty">جاري تحميل نشاط أصدقائك...</div> :
+            feedMessage ? <div className="feed-empty"><p>{feedMessage}</p><Link href="/auth" className="feed-action">تسجيل الدخول</Link></div> :
+            activities.length === 0 ? <div className="feed-empty"><span className="empty-icon">✦</span><h3>بداية حكاية جديدة</h3><p>ماكو نشاط لحد الآن. أضف أصدقاءك حتى تشوف الألعاب اللي ختموها ومراجعاتهم هنا.</p><Link href="/friends" className="feed-action">اعثر على أصدقاء <span>↗</span></Link></div> :
+            <div className="activity-list">{activities.map((activity) => (
+              <article className="activity-card" key={activity.id}>
+                <div className="activity-topline">
+                  <Link href={`/users/${activity.user.id}`} className="activity-person">
+                    <img src={activity.user.image || "https://api.dicebear.com/7.x/initials/svg?seed=Player"} alt="" />
+                    <span><strong>{activity.user.name || "Player"}</strong><small>أنهى لعبة</small></span>
+                  </Link>
+                  <span className="completed-label"><span>✓</span> مكتملة</span>
+                </div>
+                <div className="activity-game">
+                  <Link href={`/games/${activity.game.id}`} className="activity-cover">
+                    {activity.game.coverUrl ? <img src={activity.game.coverUrl} alt={activity.game.name} loading="lazy" /> : <span>GAME</span>}
+                  </Link>
+                  <div className="activity-game-info">
+                    <Link href={`/games/${activity.game.id}`} className="activity-game-title">{activity.game.name}</Link>
+                    <div className="activity-meta">
+                      {activity.rating != null && <span className="friend-rating">★ {activity.rating.toFixed(1)}<small> / 10</small></span>}
+                      {activity.hours != null && <span>{activity.hours} ساعة لعب</span>}
+                    </div>
+                    {activity.review?.trim() ? <div className="review-content"><span className="review-label">مراجعة {activity.user.name || "اللاعب"}</span><p>{activity.review}</p></div> : <p className="no-review">لم يكتب مراجعة لهذه اللعبة.</p>}
+                  </div>
+                </div>
+              </article>
+            ))}</div>}
+        </section>
+        <aside className="feed-sidebar">
+          <section className="sidebar-panel">
+            <span className="section-kicker">YOUR SPACE</span>
+            <h3>خلّ مكتبتك تحچي عنك.</h3>
+            <p>سجّل الألعاب اللي ختمتها، قيّمها، واكتب مراجعات تبقى بملفك الشخصي.</p>
+            <Link href="/profile" className="sidebar-link">افتح مكتبتي <span>↗</span></Link>
+          </section>
+          <section className="sidebar-panel sidebar-friends">
+            <span className="section-kicker">COMMUNITY</span>
+            <h3>مو وحدك بهذا العالم.</h3>
+            <p>أضف أصدقاءك وتابع تجاربهم أولاً بأول.</p>
+            <Link href="/friends" className="sidebar-link">إدارة الأصدقاء <span>↗</span></Link>
+          </section>
+        </aside>
+      </div>}
+      <footer className="site-footer"><Brand /><p>صُنع للاعبين، حتى تبقى كل تجربة جزءاً من الحكاية.</p><span>GAME VAULT © 2026</span></footer>
     </main>
-
   </div>;
 }
