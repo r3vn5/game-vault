@@ -2,6 +2,10 @@
 -- The old column named igdbId was actually storing RAWG ids; it becomes the internal Game id.
 ALTER TABLE "Game" RENAME COLUMN "igdbId" TO "id";
 
+-- The old unique index followed the renamed column and now conflicts by name
+-- with the new external IGDB identifier index. The primary key already protects id.
+DROP INDEX IF EXISTS "Game_igdbId_key";
+
 CREATE SEQUENCE IF NOT EXISTS "Game_id_seq";
 SELECT setval('"Game_id_seq"', GREATEST(COALESCE((SELECT MAX("id") FROM "Game"), 0) + 1, 1), false);
 ALTER TABLE "Game" ALTER COLUMN "id" SET DEFAULT nextval('"Game_id_seq"');
