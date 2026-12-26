@@ -142,7 +142,7 @@ a { color: inherit; text-decoration: none; }
 .site-footer .brand-mark { width: 27px; height: 27px; font-size: 17px; }
 .site-footer > p { margin: 0; }
 .site-footer > span { letter-spacing: .1em; }
-.mobile-nav { display: none; }
+.global-mobile-nav { display: none; }
 
 @media (max-width: 1050px) {
   .desktop-nav { gap: 18px; }
@@ -192,10 +192,10 @@ a { color: inherit; text-decoration: none; }
   .game-card h3 { font-size: 12px; }
   .site-footer { padding: 20px 0 92px; flex-wrap: wrap; }
   .site-footer > p { order: 3; width: 100%; }
-  .mobile-nav { position: fixed; z-index: 50; bottom: 0; right: 0; left: 0; display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(13,17,14,.94); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); }
-  .mobile-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #7d887f; font-size: 19px; padding: 3px 0; }
-  .mobile-nav-item small { font-size: 9px; }
-  .mobile-nav-active { color: var(--color-accent); }
+  .global-mobile-nav { position: fixed; z-index: 50; bottom: 0; right: 0; left: 0; display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(13,17,14,.94); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); }
+  .global-mobile-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #7d887f; font-size: 19px; padding: 3px 0; }
+  .global-mobile-nav-item small { font-size: 9px; }
+  .global-mobile-nav-active { color: var(--color-accent); }
   .discover-section, .results-section { padding-bottom: 48px; }
 }
 @media (max-width: 380px) {
