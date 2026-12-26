@@ -22,7 +22,7 @@ type GameDetails = {
 type UserGameEntry = { id: string; status: string; hours: number | null; rating: number | null; review: string | null };
 
 function Score({ label, value, count, suffix = "/100", href }: { label: string; value: number | null; count?: number | null; suffix?: string; href?: string | null }) {
-  const body = <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+  const body = <div className="game-score-card rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
     <p className="text-xs text-[var(--color-text-secondary)] mb-2">{label}</p>
     <p className="text-3xl font-extrabold text-white">{value == null ? "—" : `${value.toFixed(1)}`}<span className="text-xs font-normal text-[var(--color-text-secondary)] ml-1">{suffix}</span></p>
     {count != null && <p className="text-xs text-[var(--color-text-secondary)] mt-1">{count.toLocaleString()} تقييم</p>}
@@ -126,7 +126,7 @@ function GameContent() {
         <section>
           <h2 className="text-xl font-bold text-white mb-3">التقييمات</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Score label="Metacritic" value={game.metacritic} count={null} href={game.metacriticUrl} />
+            <Score label="Metacritic Metascore" value={game.metacritic} count={null} href={game.metacriticUrl} />
             <Score label="IGDB Community" value={game.igdbRating} count={game.igdbRatingCount} />
             <Score label="IGDB Critics" value={game.igdbAggregatedRating} count={game.igdbAggregatedRatingCount} />
             <Score label="RAWG Players" value={game.rawgRating == null ? null : game.rawgRating * 20} count={game.rawgRatingCount} suffix="/100" href={game.sources.rawg} />
