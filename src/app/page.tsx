@@ -149,8 +149,5 @@ export default function Home() {
       <footer className="site-footer"><Brand /><p>صُنع للاعبين، حتى تبقى كل تجربة جزء من الحكاية.</p><span>GAME VAULT © 2026</span></footer>
     </main>
 
-    <nav className="mobile-nav" aria-label="التنقل">
-      {navItems.filter((item) => item.href !== "/following").map((item, index) => <Link key={item.href} href={item.href} className={index === 0 ? "mobile-nav-item mobile-nav-active" : "mobile-nav-item"}><span>{item.icon}</span><small>{item.label}</small></Link>)}
-    </nav>
   </div>;
 }
