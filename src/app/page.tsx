@@ -50,7 +50,9 @@ export default function Home() {
 
   return (
     <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex justify-end mb-6">
+      <div className="flex justify-end gap-3 mb-6">
+        <Link href="/auth" className="bg-white text-black px-4 py-2 rounded-lg text-sm font-bold">تسجيل الدخول</Link>
+        <Link href="/friends" className="bg-[var(--color-bg-secondary)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm">الأصدقاء</Link>
         <Link 
           href="/profile" 
           className="flex items-center gap-2 bg-[var(--color-bg-secondary)] hover:bg-[var(--color-border)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] transition-colors text-sm font-medium"
