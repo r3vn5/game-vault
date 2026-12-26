@@ -5,84 +5,127 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
 
-type GameInfo = { id: number; name: string; coverUrl: string | null };
-type LibraryItem = { id: string; status: string; hours: number | null; rating: number | null; game: GameInfo };
+type GameInfo = { id: number; name: string; coverUrl: string | null; metacritic: number | null };
+type LibraryItem = { id: string; status: string; hours: number | null; rating: number | null; review: string | null; game: GameInfo };
 type User = { name: string | null; email: string; image: string | null; banner: string | null; bio: string | null; favoriteGenre: string | null; library: LibraryItem[] };
 
+const statusLabels: Record<string, string> = { completed: "مكتملة", playing: "ألعبها الآن", backlog: "قائمة الانتظار", dropped: "متروكة" };
+
 export default function ProfilePage() {
-  const router=useRouter();
-  const [user,setUser]=useState<User|null>(null);
-  const [form,setForm]=useState({name:"",image:"",banner:"",bio:"",favoriteGenre:""});
-  const [editing,setEditing]=useState(false);
-  const [loading,setLoading]=useState(true);
-  const [saving,setSaving]=useState(false);
-  const [message,setMessage]=useState("");
-  const [tab,setTab]=useState("all");
-  const avatarRef=useRef<HTMLInputElement>(null);
-  const bannerRef=useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [form, setForm] = useState({ name: "", image: "", banner: "", bio: "", favoriteGenre: "" });
+  const [editing, setEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [tab, setTab] = useState("all");
+  const avatarRef = useRef<HTMLInputElement>(null);
+  const bannerRef = useRef<HTMLInputElement>(null);
 
-  async function load(){
-    const response=await fetch("/api/profile");
-    const data=await response.json();
-    if(response.status===401){router.replace("/auth");return;}
-    if(!response.ok)throw new Error(data.error||"تعذر تحميل الملف الشخصي");
+  async function load() {
+    const response = await fetch("/api/profile");
+    const data = await response.json();
+    if (response.status === 401) { router.replace("/auth"); return; }
+    if (!response.ok) throw new Error(data.error || "تعذر تحميل الملف الشخصي");
     setUser(data.user);
-    setForm({name:data.user.name||"",image:data.user.image||"",banner:data.user.banner||"",bio:data.user.bio||"",favoriteGenre:data.user.favoriteGenre||""});
+    setForm({ name: data.user.name || "", image: data.user.image || "", banner: data.user.banner || "", bio: data.user.bio || "", favoriteGenre: data.user.favoriteGenre || "" });
   }
-  useEffect(()=>{load().catch(e=>setMessage(e.message)).finally(()=>setLoading(false));},[]);
+  useEffect(() => { load().catch((error) => setMessage(error.message)).finally(() => setLoading(false)); }, []);
 
-  async function upload(file:File|undefined,field:"image"|"banner"){
-    if(!file)return;
-    const body=new FormData();body.append("file",file);
+  async function upload(file: File | undefined, field: "image" | "banner") {
+    if (!file) return;
+    const body = new FormData();
+    body.append("file", file);
     setMessage("جاري رفع الصورة...");
-    const response=await fetch("/api/upload",{method:"POST",body});
-    const data=await response.json();
-    if(!response.ok){setMessage(data.error||"فشل رفع الصورة");return;}
-    setForm(f=>({...f,[field]:data.url}));setMessage("تم رفع الصورة بنجاح");
+    const response = await fetch("/api/upload", { method: "POST", body });
+    const data = await response.json();
+    if (!response.ok) { setMessage(data.error || "فشل رفع الصورة"); return; }
+    setForm((current) => ({ ...current, [field]: data.url }));
+    setMessage("تم رفع الصورة، احفظ التغييرات لتطبيقها على حسابك.");
   }
-  async function save(e:FormEvent){
-    e.preventDefault();setSaving(true);setMessage("");
-    try{
-      const response=await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||"فشل الحفظ");
-      setUser({...data.user,library:user?.library||[]});setEditing(false);setMessage("تم حفظ الملف الشخصي");
-    }catch(e){setMessage(e instanceof Error?e.message:"حدث خطأ");}
-    finally{setSaving(false);}
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true); setMessage("");
+    try {
+      const response = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "فشل الحفظ");
+      setUser({ ...data.user, library: user?.library || [] });
+      setEditing(false); setMessage("تم تحديث ملفك الشخصي.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "حدث خطأ"); }
+    finally { setSaving(false); }
   }
-  async function signOut(){await authClient.signOut();router.replace("/auth");router.refresh();}
+  async function signOut() {
+    await authClient.signOut();
+    router.replace("/auth");
+    router.refresh();
+  }
 
-  if(loading)return <main className="min-h-screen grid place-items-center text-white">جاري التحميل...</main>;
-  if(!user)return <main className="min-h-screen grid place-items-center text-white"><div>{message||"تعذر تحميل الحساب"} <Link href="/auth" className="text-[var(--color-accent)]">تسجيل الدخول</Link></div></main>;
+  if (loading) return <main className="profile-loading">جاري تجهيز مكتبتك...</main>;
+  if (!user) return <main className="profile-loading"><p>{message || "تعذر تحميل الحساب"}</p><Link href="/auth">تسجيل الدخول</Link></main>;
 
-  const library=user.library||[];
-  const completed=library.filter(g=>g.status==="completed").length;
-  const hours=library.reduce((sum,g)=>sum+(g.hours||0),0);
-  const ratings=library.map(g=>g.rating).filter((x):x is number=>x!==null&&x>0);
-  const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
-  const visible=tab==="all"?library:library.filter(g=>g.status===tab);
+  const library = user.library || [];
+  const completed = library.filter((item) => item.status === "completed").length;
+  const hours = library.reduce((sum, item) => sum + (item.hours || 0), 0);
+  const ratings = library.map((item) => item.rating).filter((value): value is number => value !== null && value > 0);
+  const average = ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0;
+  const visible = tab === "all" ? library : library.filter((item) => item.status === tab);
 
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
-    <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><Link href="/following" className="text-sm text-[var(--color-accent)]">المتابعة</Link><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
-    <div className="mt-6 h-48 sm:h-64 bg-[var(--color-bg-secondary)] overflow-hidden">{user.banner?<img src={user.banner} alt="غلاف الحساب" className="w-full h-full object-cover"/>:null}</div>
-    <div className="max-w-5xl mx-auto px-4">
-      <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-end -mt-14 mb-8">
-        <img src={user.image||"https://api.dicebear.com/7.x/initials/svg?seed=Player"} alt="" className="w-28 h-28 rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-bg-secondary)] object-cover"/>
-        <div className="flex-1 text-right"><h1 className="text-3xl font-bold text-white">{user.name||"Player"}</h1><p className="text-sm text-[var(--color-text-secondary)]">{user.email}</p><p className="mt-2 text-[var(--color-text-secondary)]">{user.bio||"لم تضف نبذة بعد."}</p></div>
-        <button onClick={()=>setEditing(!editing)} className="rounded-lg bg-white text-black px-4 py-2 font-bold text-sm">{editing?"إغلاق التعديل":"تعديل الملف"}</button>
+  return <main className="profile-page">
+    <div className="profile-topbar">
+      <Link href="/" className="profile-back">← الرئيسية</Link>
+      <div className="profile-top-actions">
+        <Link href="/friends">الأصدقاء</Link><Link href="/following">المتابعة</Link><Link href="/messages">الرسائل</Link>
+        <button onClick={signOut}>تسجيل الخروج</button>
       </div>
-      {message&&<p className="mb-5 text-sm text-[var(--color-accent)]">{message}</p>}
-      {editing&&<form onSubmit={save} className="mb-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5 space-y-4">
-        <label className="block text-sm text-white">الاسم<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} maxLength={60} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
-        <div><p className="text-sm text-white mb-2">صورة الغلاف</p><button type="button" onClick={()=>bannerRef.current?.click()} className="w-full h-28 rounded-lg border border-dashed border-[var(--color-border)] overflow-hidden">{form.banner?<img src={form.banner} alt="" className="w-full h-full object-cover"/>:"اختيار صورة"}</button><input ref={bannerRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e=>upload(e.target.files?.[0],"banner")}/></div>
-        <div><p className="text-sm text-white mb-2">الصورة الشخصية</p><button type="button" onClick={()=>avatarRef.current?.click()} className="w-24 h-24 rounded-full border border-dashed border-[var(--color-border)] overflow-hidden">{form.image?<img src={form.image} alt="" className="w-full h-full object-cover"/>:"اختيار"}</button><input ref={avatarRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e=>upload(e.target.files?.[0],"image")}/></div>
-        <label className="block text-sm text-white">نبذة<textarea value={form.bio} onChange={e=>setForm({...form,bio:e.target.value})} maxLength={500} rows={3} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
-        <label className="block text-sm text-white">النوع المفضل<input value={form.favoriteGenre} onChange={e=>setForm({...form,favoriteGenre:e.target.value})} maxLength={80} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
-        <button disabled={saving} className="rounded-lg bg-white text-black font-bold px-6 py-3 disabled:opacity-50">{saving?"جاري الحفظ...":"حفظ التغييرات"}</button>
+    </div>
+
+    <section className="profile-cover">
+      {user.banner ? <img src={user.banner} alt="غلاف الحساب" /> : <div className="profile-cover-placeholder"><span>GAME VAULT</span><strong>YOUR STORY. YOUR GAMES.</strong></div>}
+      <div className="profile-cover-shade" />
+      <span className="profile-cover-tag">PLAYER PROFILE</span>
+    </section>
+
+    <div className="profile-content">
+      <section className="profile-identity">
+        <img className="profile-avatar" src={user.image || "https://api.dicebear.com/7.x/initials/svg?seed=Player"} alt="" />
+        <div className="profile-identity-copy">
+          <span className="profile-eyebrow">PLAYER JOURNAL</span>
+          <h1>{user.name || "Player"}</h1>
+          <p className="profile-email">{user.email}</p>
+          <p className="profile-bio">{user.bio || "هذا المكان يحفظ رحلتك مع الألعاب، من أول تجربة إلى آخر إنجاز."}</p>
+          {user.favoriteGenre && <span className="profile-favorite">النوع المفضل · {user.favoriteGenre}</span>}
+        </div>
+        <button className="profile-edit-button" onClick={() => setEditing((value) => !value)}>{editing ? "إغلاق التعديل" : "تعديل الحساب"}</button>
+      </section>
+
+      {message && <p className="profile-message" role="status">{message}</p>}
+
+      {editing && <form onSubmit={save} className="profile-edit-panel">
+        <div className="profile-edit-heading"><div><span className="profile-eyebrow">PERSONALIZE</span><h2>خصص هويتك</h2></div><span>تظهر هذه التفاصيل في ملفك العام.</span></div>
+        <label>اسم اللاعب<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} maxLength={60} placeholder="اسمك داخل Game Vault" /></label>
+        <div className="profile-image-edit-grid">
+          <div><span>غلاف الحساب</span><button type="button" className="profile-banner-picker" onClick={() => bannerRef.current?.click()}>{form.banner ? <img src={form.banner} alt="معاينة الغلاف" /> : <strong>+ اختر صورة عريضة</strong>}</button><input ref={bannerRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(event) => upload(event.target.files?.[0], "banner")} /></div>
+          <div><span>الصورة الشخصية</span><button type="button" className="profile-avatar-picker" onClick={() => avatarRef.current?.click()}>{form.image ? <img src={form.image} alt="معاينة الصورة" /> : "اختيار صورة"}</button><input ref={avatarRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(event) => upload(event.target.files?.[0], "image")} /></div>
+        </div>
+        <label>نبذة عنك<textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} maxLength={500} rows={3} placeholder="شنو الألعاب اللي تحبها؟" /></label>
+        <label>النوع المفضل<input value={form.favoriteGenre} onChange={(event) => setForm({ ...form, favoriteGenre: event.target.value })} maxLength={80} placeholder="RPG, Horror, Action..." /></label>
+        <div className="profile-edit-footer"><span>{form.bio.length}/500 حرف</span><button type="submit" disabled={saving}>{saving ? "جاري الحفظ..." : "حفظ التغييرات"}</button></div>
       </form>}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">{[{label:"الألعاب",value:library.length},{label:"مكتملة",value:completed},{label:"ساعات اللعب",value:hours},{label:"متوسط التقييم",value:avg?avg.toFixed(1):"—"}].map(x=><div key={x.label} className="rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-4 text-center"><p className="text-2xl font-bold text-white">{x.value}</p><p className="text-xs text-[var(--color-text-secondary)] mt-1">{x.label}</p></div>)}</div>
-      <div className="flex gap-5 border-b border-[var(--color-border)] mb-6 overflow-x-auto">{[{id:"all",label:"الكل"},{id:"completed",label:"مكتملة"},{id:"playing",label:"ألعبها"},{id:"backlog",label:"لاحقاً"},{id:"dropped",label:"متروكة"}].map(x=><button key={x.id} onClick={()=>setTab(x.id)} className={"pb-3 whitespace-nowrap text-sm "+(tab===x.id?"text-white border-b-2 border-[var(--color-accent)]":"text-[var(--color-text-secondary)]")}>{x.label}</button>)}</div>
-      {visible.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لا توجد ألعاب هنا بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{visible.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p></Link>)}</div>}
+
+      <section className="profile-stats">
+        {[{ label: "ألعاب بالمكتبة", value: library.length, icon: "▤" }, { label: "ألعاب مكتملة", value: completed, icon: "✓" }, { label: "ساعات اللعب", value: Math.round(hours).toLocaleString(), icon: "◷" }, { label: "متوسط تقييمك", value: average ? average.toFixed(1) : "—", icon: "✦" }].map((stat) => <div className="profile-stat" key={stat.label}><span>{stat.icon}</span><strong>{stat.value}</strong><small>{stat.label}</small></div>)}
+      </section>
+
+      <section className="profile-library">
+        <div className="profile-library-heading"><div><span className="profile-eyebrow">YOUR COLLECTION</span><h2>مكتبة الألعاب <small>{library.length}</small></h2></div><Link href="/">+ اكتشف ألعاب</Link></div>
+        <div className="profile-tabs">{[{ id: "all", label: "الكل" }, { id: "completed", label: "مكتملة" }, { id: "playing", label: "ألعبها الآن" }, { id: "backlog", label: "لاحقاً" }, { id: "dropped", label: "متروكة" }].map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={tab === item.id ? "active" : ""}>{item.label}</button>)}</div>
+        {visible.length === 0 ? <div className="profile-empty"><span>▤</span><h3>مكتبتك تنتظر أول إضافة</h3><p>ابحث عن لعبة، أضفها إلى مكتبتك وابدأ بتوثيق رحلتك.</p><Link href="/">اكتشف الألعاب</Link></div> : <div className="profile-game-grid">{visible.map((item) => <Link href={"/games/" + item.game.id} key={item.id} className="profile-game-card">
+          <div className="profile-game-cover">{item.game.coverUrl ? <img src={item.game.coverUrl} alt={item.game.name} loading="lazy" /> : <span>{item.game.name}</span>}{item.rating !== null && <b className="profile-user-score">{item.rating.toFixed(1)}<small>/10</small></b>}{item.game.metacritic !== null && <b className="profile-meta-score">{item.game.metacritic}<small>MC</small></b>}</div>
+          <strong>{item.game.name}</strong><small>{statusLabels[item.status] || item.status}</small>
+        </Link>)}</div>}
+      </section>
     </div>
   </main>;
 }
