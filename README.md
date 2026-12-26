@@ -1,53 +1,65 @@
 # Game Vault
 
-Game Vault is a Next.js 16 app for discovering games, tracking a personal library, and sharing player profiles.
+Game Vault is a Next.js 16 game-discovery and personal-library app. It combines IGDB's structured game database with RAWG's player ratings and Metacritic metadata, with Neon Managed Better Auth for accounts.
 
 ## Stack
 
 - Next.js 16 / React 19 / TypeScript
 - PostgreSQL with Prisma
-- Neon Managed Better Auth for email/password authentication
+- IGDB API (primary game catalog and metadata)
+- RAWG API (player ratings, Metacritic scores, descriptions and enrichment)
+- Neon Managed Better Auth (email/password and email verification)
 - ImgBB for profile image hosting
+
+## API credentials
+
+All provider credentials are server-side only. Never expose them in client components, public environment variables, or Git.
+
+### IGDB
+
+1. Create a Twitch account and enable two-factor authentication.
+2. Register an application in the Twitch Developer Console with Client Type **Confidential**.
+3. Copy the Client ID and Client Secret into `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`.
+4. IGDB API documentation: https://api-docs.igdb.com/
+
+### RAWG
+
+1. Get a key at https://rawg.io/apidocs.
+2. Set it as `RAWG_API_KEY`.
+3. RAWG requires an active hyperlink to RAWG on every page where its data or images are used. The game discovery and detail pages include attribution links. Review RAWG's current API terms before public or commercial use.
 
 ## Local setup
 
 1. Install dependencies: `npm install`.
 2. Copy `.env.example` to `.env.local`.
-3. Set `DATABASE_URL` and `RAWG_API_KEY`.
-4. Set `NEON_AUTH_BASE_URL` to the Neon Auth URL for the branch used by this deployment.
+3. Set `DATABASE_URL`, `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`, and `RAWG_API_KEY`.
+4. Set `NEON_AUTH_BASE_URL` to the Auth URL for the Neon branch used by this deployment.
 5. Generate a cookie secret with `openssl rand -base64 32` and set `NEON_AUTH_COOKIE_SECRET`.
-6. Rotate the ImgBB key that was previously committed to the public repository. Set the replacement as `IMGBB_API_KEY` locally and in Vercel. Do not commit the key.
-7. Apply the Prisma migration and generate the client:
-
-   ```bash
-   npx prisma migrate deploy
-   npx prisma generate
-   ```
-
+6. Set a rotated `IMGBB_API_KEY` if profile image uploads are enabled.
+7. Generate Prisma Client: `npx prisma generate`.
 8. Start the app: `npm run dev`.
 
-## Authentication and deployment
+## Database migration warning
 
-Neon Auth email/password is enabled on the configured Neon production branch. The following origins are trusted for auth redirects:
+The project has an existing PostgreSQL database that may not have Prisma migration history. If `npx prisma migrate deploy` reports Prisma error `P3005`, **do not run `prisma migrate reset`**. Baseline the existing database only after comparing its actual schema with the pre-existing Prisma schema. Then deploy the new migrations. The migration in this branch preserves existing game rows and UserGame relations while separating the internal game ID from the external IGDB and RAWG IDs.
 
-- `https://game-vault-two-theta.vercel.app`
-- `http://localhost:3000`
+## Email verification
 
-Add any additional Vercel preview or custom production origins to Neon Auth's trusted domains before testing sign-in on those URLs.
-
-Set these variables in Vercel for the target environment: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `IMGBB_API_KEY`, and `RAWG_API_KEY`. Redeploy after changing environment variables.
+The app uses Neon Managed Better Auth email verification with one-time codes. Before enabling the required-verification setting on a live branch, deploy the updated UI and verify the complete sign-up, code delivery, code verification, sign-in, and password-reset flows. Neon documentation recommends a dedicated SMTP provider for production delivery; the shared sender is intended for development and testing.
 
 ## Features
 
-- Email/password sign-up and sign-in
-- Server-side session checks for profile, uploads, and library mutations
-- Profile avatar and banner uploads (JPG, PNG, WEBP, GIF; max 5 MB)
+- IGDB-powered game search, with RAWG enrichment
+- Separate IGDB community/critic ratings, RAWG player rating, and Metacritic score
+- Detailed game pages: screenshots, artworks, trailers, genres, themes, modes, platforms, developers, publishers, engines, franchises, collections, and official links when available
+- Email/password accounts with required email verification and email OTP password recovery
+- Server-side session checks for profile, uploads, friends, and library mutations
+- Profile avatar/banner uploads (JPG, PNG, WEBP, GIF; max 5 MB)
 - Player search, friend requests, accept/reject, and friend removal
 - Personal game library with status, rating, hours, and review
 
-## Notes
+## Deployment
 
-- Do not use a user-supplied email or localStorage value as an identity. Server routes resolve the signed-in user from the Neon Auth session.
-- The friend-request schema is introduced by the migration in `prisma/migrations`.
-- The ImgBB key previously present in the repository must be rotated in ImgBB. Removing it from the current source does not remove it from Git history.
-- Run `npm run lint` and `npm run build` before promoting the branch to production.
+Set these variables in Vercel for the relevant environments: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`, `RAWG_API_KEY`, and `IMGBB_API_KEY`. Redeploy after changing environment variables.
+
+Add every production and preview origin that uses Neon Auth to the branch's trusted origins. Run `npm run lint` and `npm run build`, then test sign-up, verification, sign-in, password reset, search, detail pages, and library saving before promoting the branch.
