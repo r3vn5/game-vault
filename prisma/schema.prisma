@@ -8,14 +8,31 @@ datasource db {
 }
 
 model User {
-  id            String        @id @default(cuid())
+  id            String          @id @default(cuid())
   name          String?
-  email         String        @unique
+  email         String          @unique
   image         String?
   banner        String?
   bio           String?
   favoriteGenre String?
   library       UserGame[]
+  sentRequests  FriendRequest[] @relation("FriendRequestSender")
+  receivedRequests FriendRequest[] @relation("FriendRequestReceiver")
+}
+
+model FriendRequest {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  sender     User     @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User     @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
 }
 
 model Game {
@@ -41,11 +58,10 @@ model UserGame {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   gameId    Int
   game      Game     @relation(fields: [gameId], references: [igdbId], onDelete: Cascade)
-  
   status    String
   hours     Float?
   rating    Float?
   review    String?
-  
+
   @@unique([userId, gameId])
 }

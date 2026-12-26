@@ -44,7 +44,7 @@ function GameContent() {
   const [review, setReview] = useState<string>("");
   const [status, setStatus] = useState<string>("backlog");
 
-  const userEmail = typeof window !== "undefined" ? localStorage.getItem("arcade_user_email") || "test@example.com" : "test@example.com";
+  const userEmail = "";
 
 useEffect(() => {
   async function fetchData() {
@@ -62,7 +62,7 @@ useEffect(() => {
       if (data.game) setGame(data.game);
 
       // جلب بيانات المستخدم لهذه اللعبة
-      const userRes = await fetch(`/api/games/${gameId}/user?email=${encodeURIComponent(userEmail)}`);
+      const userRes = await fetch(`/api/games/${gameId}/user`);
       
       if (userRes.ok) {
         const userData = await userRes.json();
@@ -90,7 +90,7 @@ useEffect(() => {
       const res = await fetch(`/api/games/${gameId}/user`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail, rating, hours, review, status }),
+        body: JSON.stringify({ rating, hours, review, status }),
       });
       const data = await res.json();
       if (data.success) {
