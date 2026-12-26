@@ -9,6 +9,47 @@ type Game = {
   igdbRating: number | null; rawgRating: number | null; metacritic: number | null;
 };
 
+const navItems = [
+  { href: "/", label: "الرئيسية", icon: "⌂" },
+  { href: "/profile", label: "مكتبتي", icon: "▤" },
+  { href: "/friends", label: "الأصدقاء", icon: "♧" },
+  { href: "/following", label: "المتابعة", icon: "◎" },
+  { href: "/messages", label: "الرسائل", icon: "✉" },
+];
+
+const showcase = [
+  { name: "ELDEN RING", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_hero.jpg", tone: "from-amber-950/80" },
+  { name: "HOLLOW KNIGHT", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_hero.jpg", tone: "from-indigo-950/80" },
+  { name: "CONTROL", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/870780/library_hero.jpg", tone: "from-red-950/80" },
+  { name: "HADES", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/library_hero.jpg", tone: "from-orange-950/80" },
+];
+
+function Brand() {
+  return <Link href="/" className="flex items-center gap-3 group" aria-label="Game Vault home">
+    <span className="brand-mark"><span>G</span></span>
+    <span className="text-lg font-black tracking-tight text-white">GAME<span className="text-[var(--color-accent)]">VAULT</span></span>
+  </Link>;
+}
+
+function GameCard({ game }: { game: Game }) {
+  const year = game.releaseDate ? new Date(game.releaseDate).getUTCFullYear() : null;
+  return <Link href={`/games/${game.id}`} className="game-card group">
+    <div className="game-cover">
+      {game.coverUrl ? <img src={game.coverUrl} alt={game.name} loading="lazy" /> : <div className="cover-empty">NO COVER</div>}
+      <div className="cover-overlay"><span>عرض التفاصيل <span aria-hidden="true">↗</span></span></div>
+      {game.metacritic != null && <span className="cover-score">{game.metacritic}</span>}
+    </div>
+    <div className="pt-3 px-0.5">
+      <h3 className="line-clamp-1 text-sm font-bold text-white group-hover:text-[var(--color-accent)] transition-colors">{game.name}</h3>
+      <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{year ?? "موعد الإصدار غير محدد"}</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {game.igdbRating != null && <span className="score-chip score-igdb">IGDB {Math.round(game.igdbRating)}</span>}
+        {game.rawgRating != null && <span className="score-chip">RAWG {game.rawgRating.toFixed(1)}</span>}
+      </div>
+    </div>
+  </Link>;
+}
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [games, setGames] = useState<Game[]>([]);
@@ -25,55 +66,91 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذّر البحث.");
       setGames(data.games);
-      if (!data.games.length) setMessage("ما لقينا نتائج لهذا البحث.");
+      if (!data.games.length) setMessage("ما لقينا نتائج. جرّب اسم لعبة مختلف.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "حدث خطأ.");
+      setMessage(error instanceof Error ? error.message : "حدث خطأ أثناء البحث.");
     } finally { setLoading(false); }
   }
 
-  return <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-    <div className="flex justify-end gap-3 mb-8">
-      <Link href="/auth" className="bg-white text-black px-4 py-2 rounded-lg text-sm font-bold">تسجيل الدخول / حساب جديد</Link>
-      <Link href="/friends" className="bg-[var(--color-bg-secondary)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm">الأصدقاء</Link>
-      <Link href="/messages" className="bg-[var(--color-bg-secondary)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm">الرسائل</Link>
-      <Link href="/following" className="bg-[var(--color-bg-secondary)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm">المتابَعون</Link>
-      <Link href="/profile" className="bg-[var(--color-bg-secondary)] text-white px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm">حسابي</Link>
-    </div>
+  return <div className="site-shell">
+    <header className="site-header">
+      <div className="header-inner">
+        <Brand />
+        <nav className="desktop-nav" aria-label="التنقل الرئيسي">
+          {navItems.map((item, index) => <Link key={item.href} href={item.href} className={index === 0 ? "nav-link nav-active" : "nav-link"}>{item.label}</Link>)}
+        </nav>
+        <div className="header-actions">
+          <Link href="/auth" className="sign-in-link">تسجيل الدخول</Link>
+          <Link href="/auth" className="create-account">ابدأ مجاناً <span>↗</span></Link>
+        </div>
+      </div>
+    </header>
 
-    <div className="text-center mb-12 space-y-4">
-      <p className="text-xs tracking-[0.35em] text-[var(--color-accent)] font-bold">YOUR PERSONAL GAME DATABASE</p>
-      <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight">كل ألعابك، بمكان واحد.</h1>
-      <p className="text-[var(--color-text-secondary)] text-lg max-w-2xl mx-auto">اكتشف الألعاب، قارن تقييمات النقاد واللاعبين، ابنِ مكتبتك، واحتفظ بمراجعاتك الشخصية.</p>
-    </div>
-
-    <form onSubmit={search} className="flex flex-col sm:flex-row gap-3 max-w-3xl mx-auto mb-12">
-      <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن لعبة..." className="flex-1 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] focus:border-[var(--color-accent)] text-white placeholder-[var(--color-text-secondary)] rounded-xl px-5 py-4 outline-none text-right text-lg" />
-      <button type="submit" disabled={loading} className="bg-white text-black hover:bg-gray-200 disabled:opacity-50 font-bold px-8 py-4 rounded-xl transition-colors text-lg">{loading ? "جاري البحث..." : "بحث"}</button>
-    </form>
-
-    {message && <p role="status" className="text-center text-[var(--color-text-secondary)] mb-8 text-sm">{message}</p>}
-
-    {hasSearched && games.length > 0 && <>
-      <div className="flex items-center justify-between mb-5"><h2 className="text-xl font-bold text-white">نتائج البحث <span className="text-sm font-normal text-[var(--color-text-secondary)]">({games.length})</span></h2><span className="text-xs text-[var(--color-text-secondary)]">IGDB + RAWG</span></div>
-      <section className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
-        {games.map((game) => <Link key={game.id} href={`/games/${game.id}`} className="group">
-          <article className="flex h-full flex-col gap-3 bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-xl p-3 hover:border-[var(--color-accent)] transition-all">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-[var(--color-bg-secondary)]">
-              {game.coverUrl ? <img src={game.coverUrl} alt={game.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center text-[var(--color-text-secondary)] text-xs p-4 text-center">لا يوجد غلاف</div>}
-            </div>
-            <div className="flex flex-col px-1 flex-1">
-              <h3 className="font-bold text-white text-sm leading-tight line-clamp-2 group-hover:text-[var(--color-accent)]">{game.name}</h3>
-              <p className="text-xs text-[var(--color-text-secondary)] mt-2">{game.releaseDate ? new Date(game.releaseDate).getUTCFullYear() : "موعد الإصدار غير محدد"}</p>
-              <div className="mt-auto pt-3 flex flex-wrap gap-1.5 text-[10px]">
-                {game.metacritic != null && <span className="rounded bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-2 py-1 text-white">MC {game.metacritic}</span>}
-                {game.igdbRating != null && <span className="rounded bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-2 py-1 text-[var(--color-accent)]">IGDB {Math.round(game.igdbRating)}</span>}
-                {game.rawgRating != null && <span className="rounded bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-2 py-1 text-white">RAWG {game.rawgRating.toFixed(1)}/5</span>}
-              </div>
-            </div>
-          </article>
-        </Link>)}
+    <main className="site-main">
+      <section className="hero-section">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-dot" /> مساحة اللاعب الشخصية</div>
+          <h1>كل لعبة لها<br /><span>حكاية.</span> احتفظ بها.</h1>
+          <p className="hero-description">اكتشف ألعابك القادمة، رتّب مكتبتك، قيّم تجاربك وشارك ذوقك مع أصدقائك. كل عالمك gaming بمكان واحد.</p>
+          <form onSubmit={search} className="hero-search">
+            <span className="search-symbol" aria-hidden="true">⌕</span>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن لعبة، سلسلة أو مطوّر..." aria-label="ابحث عن لعبة" />
+            <button type="submit" disabled={loading}>{loading ? <span className="loading-dot" /> : "بحث"} <span aria-hidden="true">↗</span></button>
+          </form>
+          <div className="hero-footnote"><span>✦</span> مدعوم ببيانات IGDB و RAWG وتقييمات Metacritic</div>
+        </div>
+        <div className="hero-art" aria-label="مجموعة من أغلفة الألعاب">
+          <div className="art-glow" />
+          <div className="art-grid">
+            {showcase.map((game, i) => <div key={game.name} className={`art-tile art-tile-${i + 1}`}>
+              <img src={game.image} alt={game.name} />
+              <div className="art-shade" />
+              <span>{game.name}</span>
+            </div>)}
+          </div>
+          <div className="floating-note"><span className="note-star">✦</span><div><strong>YOUR GAME JOURNAL</strong><small>Track every adventure.</small></div></div>
+        </div>
       </section>
-      <p className="text-xs text-[var(--color-text-secondary)] mt-6">بيانات وتقييمات RAWG مستخدمة بإذن API — <a href="https://rawg.io" target="_blank" rel="noreferrer" className="underline">RAWG</a>. معلومات الألعاب من <a href="https://www.igdb.com" target="_blank" rel="noreferrer" className="underline">IGDB</a>.</p>
-    </>}
-  </main>;
+
+      <section className="value-strip" aria-label="مميزات Game Vault">
+        <div><span className="value-icon">▤</span><p><strong>مكتبتك</strong><small>كل ألعابك منظمة</small></p></div>
+        <div><span className="value-icon">✳</span><p><strong>تقييمات متعددة</strong><small>قارن آراء اللاعبين والنقاد</small></p></div>
+        <div><span className="value-icon">♧</span><p><strong>مجتمعك</strong><small>تابع أصدقاءك واكتشف ذوقهم</small></p></div>
+        <div><span className="value-icon">✎</span><p><strong>مراجعاتك</strong><small>وثّق كل تجربة بطريقتك</small></p></div>
+      </section>
+
+      {hasSearched ? <section className="results-section" aria-live="polite">
+        <div className="section-heading">
+          <div><span className="section-kicker">GAME DISCOVERY</span><h2>نتائج البحث <span>({games.length})</span></h2></div>
+          <button className="clear-search" onClick={() => { setHasSearched(false); setGames([]); setMessage(""); setQuery(""); }}>العودة للرئيسية ×</button>
+        </div>
+        {loading ? <div className="search-state"><span className="loading-dot" /> جاري البحث في مكتبة الألعاب...</div> : message ? <div className="search-state">{message}</div> : <div className="games-grid">{games.map(game => <GameCard key={game.id} game={game} />)}</div>}
+        {games.length > 0 && <p className="source-note">مصادر البيانات: IGDB · RAWG · <a href="https://www.metacritic.com/" target="_blank" rel="noreferrer">Metacritic</a></p>}
+      </section> : <section className="discover-section">
+        <div className="section-heading">
+          <div><span className="section-kicker">BUILT FOR YOUR BACKLOG</span><h2>ابدأ مجموعتك.</h2></div>
+          <p className="section-aside">مو مجرد قائمة ألعاب.<br />هذا سجلّ رحلتك كلاعب.</p>
+        </div>
+        <div className="discover-grid">
+          <Link href="/profile" className="discover-card discover-library">
+            <span className="discover-number">01 / LIBRARY</span><div className="discover-content"><span className="discover-icon">▤</span><h3>ابنِ مكتبتك</h3><p>ألعاب تنتظرها، ألعاب تعيشها، وتجارب خلصتها وتريد تتذكرها.</p><span className="discover-cta">افتح مكتبتك <b>↗</b></span></div>
+            <div className="library-decoration"><i /><i /><i /><i /></div>
+          </Link>
+          <Link href="/friends" className="discover-card discover-social">
+            <span className="discover-number">02 / COMMUNITY</span><div className="discover-content"><span className="discover-icon">♧</span><h3>اكتشف مجتمعك</h3><p>تابع اللاعبين، شوف شنو يلعبون، وتبادل التوصيات والآراء.</p><span className="discover-cta">اكتشف الأصدقاء <b>↗</b></span></div>
+            <div className="social-decoration"><span>G</span><span>V</span><span>✦</span></div>
+          </Link>
+          <Link href="/profile" className="discover-card discover-journal">
+            <span className="discover-number">03 / YOUR JOURNAL</span><div className="discover-content"><span className="discover-icon">✎</span><h3>خلّي رأيك يبقى</h3><p>قيّم ألعابك، اكتب مراجعاتك وسجّل ساعات اللعب وكل التفاصيل.</p><span className="discover-cta">اكتب أول مراجعة <b>↗</b></span></div>
+            <div className="journal-decoration">10<span>/</span>10</div>
+          </Link>
+        </div>
+      </section>}
+      <footer className="site-footer"><Brand /><p>صُنع للاعبين، حتى تبقى كل تجربة جزء من الحكاية.</p><span>GAME VAULT © 2026</span></footer>
+    </main>
+
+    <nav className="mobile-nav" aria-label="التنقل">
+      {navItems.filter((item) => item.href !== "/following").map((item, index) => <Link key={item.href} href={item.href} className={index === 0 ? "mobile-nav-item mobile-nav-active" : "mobile-nav-item"}><span>{item.icon}</span><small>{item.label}</small></Link>)}
+    </nav>
+  </div>;
 }
