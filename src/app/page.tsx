@@ -37,7 +37,7 @@ function GameCard({ game }: { game: Game }) {
     <div className="game-cover">
       {game.coverUrl ? <img src={game.coverUrl} alt={game.name} loading="lazy" /> : <div className="cover-empty">NO COVER</div>}
       <div className="cover-overlay"><span>عرض التفاصيل <span aria-hidden="true">↗</span></span></div>
-      {game.metacritic != null && <span className="cover-score">{game.metacritic}</span>}
+      {game.metacritic != null && <span className="cover-score">MC {game.metacritic}</span>}
     </div>
     <div className="pt-3 px-0.5">
       <h3 className="line-clamp-1 text-sm font-bold text-white group-hover:text-[var(--color-accent)] transition-colors">{game.name}</h3>
