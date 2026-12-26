@@ -211,3 +211,79 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Social home feed refresh */
+.home-feed-main { max-width: 1180px; }
+.home-welcome { padding: 62px 0 34px; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+.home-welcome h1 { margin: 12px 0 10px; color: #f5f7f3; font-size: clamp(30px,4vw,48px); line-height: 1.25; letter-spacing: -.045em; font-weight: 950; }
+.home-welcome h1 span { color: var(--color-accent); }
+.home-welcome p { margin: 0; color: #929b94; font-size: 14px; line-height: 1.9; }
+.home-search { width: min(470px,48%); flex-shrink: 0; }
+.feed-layout { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 28px; align-items: start; padding: 12px 0 78px; }
+.activity-column { min-width: 0; }
+.feed-heading { align-items: center; margin: 0 0 20px; }
+.feed-heading h2 { font-size: 24px; }
+.feed-count { color: #879188; font-size: 11px; border: 1px solid #2a342d; background: #151b17; border-radius: 20px; padding: 7px 11px; white-space: nowrap; }
+.activity-list { display: grid; gap: 15px; }
+.activity-card { border: 1px solid rgba(255,255,255,.085); border-radius: 13px; background: linear-gradient(145deg,rgba(24,31,26,.98),rgba(17,22,19,.98)); padding: 19px; transition: border-color .2s,transform .2s; }
+.activity-card:hover { border-color: rgba(196,243,107,.25); transform: translateY(-2px); }
+.activity-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+.activity-person { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.activity-person img { width: 39px; height: 39px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.12); background: #242d26; }
+.activity-person strong,.activity-person small { display: block; }
+.activity-person strong { color: #f1f4ef; font-size: 13px; }
+.activity-person small { color: #849087; font-size: 10px; margin-top: 4px; }
+.completed-label { color: #c4f36b; font-size: 10px; background: rgba(196,243,107,.08); border: 1px solid rgba(196,243,107,.16); padding: 6px 9px; border-radius: 20px; white-space: nowrap; }
+.completed-label span { margin-left: 4px; }
+.activity-game { display: grid; grid-template-columns: 106px minmax(0,1fr); gap: 17px; align-items: start; }
+.activity-cover { display: block; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; background: #242d26; border: 1px solid rgba(255,255,255,.08); }
+.activity-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.activity-cover:hover img { transform: scale(1.05); }
+.activity-game-info { min-width: 0; }
+.activity-game-title { display: inline-block; color: #f5f7f3; font-size: 17px; font-weight: 850; line-height: 1.5; }
+.activity-game-title:hover { color: var(--color-accent); }
+.activity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; color: #89948b; font-size: 10px; }
+.friend-rating { color: #d6f58f; font-size: 12px; font-weight: 900; }
+.friend-rating small { color: #89948b; font-size: 10px; font-weight: 500; }
+.review-content { margin-top: 15px; padding: 13px 15px; border-radius: 9px; border: 1px solid rgba(255,255,255,.065); background: rgba(8,12,9,.48); }
+.review-label { display: block; color: #c4f36b; font-size: 10px; font-weight: 800; margin-bottom: 8px; }
+.review-content p { margin: 0; color: #d5dcd5; font-size: 13px; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.no-review { color: #6f7a71; font-size: 11px; margin: 14px 0 0; }
+.feed-empty { min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; border: 1px dashed #354037; border-radius: 13px; background: rgba(20,26,21,.5); color: #929b94; }
+.feed-empty h3 { color: #edf1eb; font-size: 18px; margin: 13px 0 7px; }
+.feed-empty p { max-width: 390px; font-size: 12px; line-height: 1.9; margin: 0; }
+.empty-icon { color: var(--color-accent); font-size: 25px; }
+.feed-action,.sidebar-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 17px; padding: 10px 14px; border-radius: 7px; background: var(--color-accent); color: #151b11; font-size: 11px; font-weight: 900; }
+.feed-sidebar { display: grid; gap: 13px; position: sticky; top: 96px; }
+.sidebar-panel { padding: 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: radial-gradient(ellipse at 100% 0%,rgba(196,243,107,.08),transparent 60%),#151b17; }
+.sidebar-panel h3 { color: #f1f4ef; font-size: 17px; line-height: 1.55; margin: 11px 0 7px; }
+.sidebar-panel p { color: #929b94; font-size: 11px; line-height: 1.9; margin: 0; }
+.sidebar-link { margin-top: 15px; padding: 0; background: none; color: var(--color-accent); }
+.sidebar-friends { background: radial-gradient(ellipse at 100% 0%,rgba(104,121,190,.12),transparent 60%),#15191d; }
+@media (max-width: 900px) {
+  .feed-layout { grid-template-columns: minmax(0,1fr) 235px; gap: 16px; }
+  .home-welcome { align-items: stretch; flex-direction: column; }
+  .home-search { width: 100%; max-width: 560px; }
+}
+@media (max-width: 680px) {
+  .home-welcome { padding: 38px 0 22px; gap: 20px; }
+  .home-welcome h1 { font-size: 32px; }
+  .home-welcome p { font-size: 12px; }
+  .feed-layout { display: flex; flex-direction: column; padding-bottom: 42px; }
+  .activity-column,.feed-sidebar { width: 100%; }
+  .feed-sidebar { position: static; grid-template-columns: 1fr 1fr; }
+  .feed-heading h2 { font-size: 19px; }
+  .activity-card { padding: 14px; }
+  .activity-game { grid-template-columns: 82px minmax(0,1fr); gap: 12px; }
+  .activity-game-title { font-size: 15px; }
+  .review-content { padding: 11px; margin-top: 12px; }
+  .review-content p { font-size: 12px; line-height: 1.9; }
+  .feed-sidebar .sidebar-panel { padding: 15px; }
+  .feed-sidebar .sidebar-panel h3 { font-size: 14px; }
+}
+@media (max-width: 390px) {
+  .feed-sidebar { grid-template-columns: 1fr; }
+  .activity-game { grid-template-columns: 72px minmax(0,1fr); gap: 10px; }
+  .activity-meta { gap: 8px; }
+}
