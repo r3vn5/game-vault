@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
 
-type GameInfo = { igdbId: number; name: string; coverUrl: string | null };
+type GameInfo = { id: number; name: string; coverUrl: string | null };
 type LibraryItem = { id: string; status: string; hours: number | null; rating: number | null; game: GameInfo };
 type User = { name: string | null; email: string; image: string | null; banner: string | null; bio: string | null; favoriteGenre: string | null; library: LibraryItem[] };
 
@@ -82,7 +82,7 @@ export default function ProfilePage() {
       </form>}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">{[{label:"الألعاب",value:library.length},{label:"مكتملة",value:completed},{label:"ساعات اللعب",value:hours},{label:"متوسط التقييم",value:avg?avg.toFixed(1):"—"}].map(x=><div key={x.label} className="rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-4 text-center"><p className="text-2xl font-bold text-white">{x.value}</p><p className="text-xs text-[var(--color-text-secondary)] mt-1">{x.label}</p></div>)}</div>
       <div className="flex gap-5 border-b border-[var(--color-border)] mb-6 overflow-x-auto">{[{id:"all",label:"الكل"},{id:"completed",label:"مكتملة"},{id:"playing",label:"ألعبها"},{id:"backlog",label:"لاحقاً"},{id:"dropped",label:"متروكة"}].map(x=><button key={x.id} onClick={()=>setTab(x.id)} className={"pb-3 whitespace-nowrap text-sm "+(tab===x.id?"text-white border-b-2 border-[var(--color-accent)]":"text-[var(--color-text-secondary)]")}>{x.label}</button>)}</div>
-      {visible.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لا توجد ألعاب هنا بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{visible.map(item=><Link href={"/games/"+item.game.igdbId} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p></Link>)}</div>}
+      {visible.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لا توجد ألعاب هنا بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{visible.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p></Link>)}</div>}
     </div>
   </main>;
 }
