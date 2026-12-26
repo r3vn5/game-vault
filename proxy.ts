@@ -1,11 +1,11 @@
-import { NextFetchEvent, NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { getAuth } from "@/lib/auth/server";
 
-export default function proxy(request: NextRequest, event: NextFetchEvent) {
+export default function proxy(request: NextRequest) {
   return getAuth().middleware({
     loginUrl: "/auth",
     publicRoutes: ["/", "/auth"],
-  })(request, event);
+  })(request);
 }
 
 export const config = {
