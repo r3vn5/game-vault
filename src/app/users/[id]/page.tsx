@@ -2,14 +2,13 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 
 type GameItem = { id: string; status: string; hours: number | null; rating: number | null; game: { id: number; name: string; coverUrl: string | null } };
 type PublicUser = { id: string; name: string | null; image: string | null; banner: string | null; bio: string | null; favoriteGenre: string | null; library: GameItem[]; _count: { followers: number; following: number } };
 
-export default function PublicUserPage() {
+function PublicUserContent() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const [user,setUser]=useState<PublicUser|null>(null);
   const [isFollowing,setIsFollowing]=useState(false);
   const [isFriend,setIsFriend]=useState(false);
@@ -50,7 +49,7 @@ export default function PublicUserPage() {
       <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-end -mt-14 mb-8">
         <img src={user.image||"https://api.dicebear.com/7.x/initials/svg?seed=Player"} alt="" className="w-28 h-28 rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-bg-secondary)] object-cover"/>
         <div className="flex-1"><h1 className="text-3xl font-bold text-white">{user.name||"Player"}</h1><p className="mt-2 text-[var(--color-text-secondary)]">{user.bio||"لم يضف هذا اللاعب نبذة بعد."}</p>{user.favoriteGenre&&<p className="text-sm text-[var(--color-accent)] mt-2">النوع المفضل: {user.favoriteGenre}</p>}</div>
-        {!isSelf&&<div className="flex flex-wrap gap-2">{<button disabled={busy} onClick={()=>void follow()} className="rounded-lg bg-white text-black px-4 py-2 font-bold text-sm disabled:opacity-50">{isFollowing?"إلغاء المتابعة":"متابعة"}</button>}{!isFriend&&<button disabled={busy} onClick={()=>void addFriend()} className="rounded-lg border border-[var(--color-border)] text-white px-4 py-2 text-sm disabled:opacity-50">إضافة صديق</button>}{isFriend&&<Link href={"/messages/"+id} className="rounded-lg border border-[var(--color-border)] text-white px-4 py-2 text-sm">مراسلة</Link>}</div>}
+        {!isSelf&&<div className="flex flex-wrap gap-2"><button disabled={busy} onClick={()=>void follow()} className="rounded-lg bg-white text-black px-4 py-2 font-bold text-sm disabled:opacity-50">{isFollowing?"إلغاء المتابعة":"متابعة"}</button>{!isFriend&&<button disabled={busy} onClick={()=>void addFriend()} className="rounded-lg border border-[var(--color-border)] text-white px-4 py-2 text-sm disabled:opacity-50">إضافة صديق</button>}{isFriend&&<Link href={"/messages/"+id} className="rounded-lg border border-[var(--color-border)] text-white px-4 py-2 text-sm">مراسلة</Link>}</div>}
         {isSelf&&<Link href="/profile" className="rounded-lg bg-white text-black px-4 py-2 font-bold text-sm">تعديل حسابي</Link>}
       </div>
       {message&&<p className="mb-5 text-sm text-[var(--color-accent)]">{message}</p>}
@@ -62,7 +61,6 @@ export default function PublicUserPage() {
     </div>
   </main>;
 }
-
 
 export default function PublicUserPage(){
   return <Suspense fallback={<main className="min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>}><PublicUserContent /></Suspense>;
