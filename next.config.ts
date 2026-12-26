@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cloudflare OpenNext does not fully support Next.js Cache Components yet.
+  // Keep the existing Turbopack CSS rule and use standard rendering for now.
   turbopack: {
     rules: {
       "*.css": {
