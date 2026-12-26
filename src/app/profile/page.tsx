@@ -63,7 +63,7 @@ export default function ProfilePage() {
   const visible=tab==="all"?library:library.filter(g=>g.status===tab);
 
   return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
-    <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
+    <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><Link href="/following" className="text-sm text-[var(--color-accent)]">المتابعة</Link><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
     <div className="mt-6 h-48 sm:h-64 bg-[var(--color-bg-secondary)] overflow-hidden">{user.banner?<img src={user.banner} alt="غلاف الحساب" className="w-full h-full object-cover"/>:null}</div>
     <div className="max-w-5xl mx-auto px-4">
       <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-end -mt-14 mb-8">
