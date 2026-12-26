@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
           { name: { contains: q, mode: "insensitive" } },
           { email: { contains: q, mode: "insensitive" } },
         ] },
-        select: { id: true, name: true, image: true, email: true },
+        select: { id: true, name: true, image: true },
         take: 12,
       });
       const relations = await db.friendRequest.findMany({
