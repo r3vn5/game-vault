@@ -31,8 +31,8 @@ ALTER TABLE "Game"
   ADD COLUMN "websites" TEXT,
   ADD COLUMN "playtime" INTEGER;
 
--- Existing rows were populated by the previous RAWG search implementation.
-UPDATE "Game" SET "rawgId" = "id" WHERE "rawgId" IS NULL;
+-- Existing rows came from RAWG; preserve their IDs and current rating values.
+UPDATE "Game" SET "rawgId" = "id", "rawgRating" = "rating" WHERE "rawgId" IS NULL;
 
 CREATE UNIQUE INDEX "Game_igdbId_key" ON "Game"("igdbId");
 CREATE UNIQUE INDEX "Game_rawgId_key" ON "Game"("rawgId");
