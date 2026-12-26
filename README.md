@@ -39,13 +39,30 @@ All provider credentials are server-side only. Never expose them in client compo
 7. Generate Prisma Client: `npx prisma generate`.
 8. Start the app: `npm run dev`.
 
-## Database migration warning
+## Existing database and Prisma baseline
 
-The project has an existing PostgreSQL database that may not have Prisma migration history. If `npx prisma migrate deploy` reports Prisma error `P3005`, **do not run `prisma migrate reset`**. Baseline the existing database only after comparing its actual schema with the pre-existing Prisma schema. Then deploy the new migrations. The migration in this branch preserves existing game rows and UserGame relations while separating the internal game ID from the external IGDB and RAWG IDs.
+The production database predates Prisma migration history. If `npx prisma migrate deploy` reports `P3005`, **do not run `prisma migrate reset`**.
+
+The `0_init` migration describes the existing schema, and `prisma/schema.baseline.prisma` is provided to compare against the live database. Before marking the baseline as applied, compare the database with that schema. In PowerShell, load the local connection string without printing it:
+
+```powershell
+$env:DATABASE_URL = (Get-Content .env | Where-Object { $_ -match '^DATABASE_URL=' } | Select-Object -First 1) -replace '^DATABASE_URL=', '' -replace '^"|"$', ''
+npx prisma migrate diff --from-url "$env:DATABASE_URL" --to-schema-datamodel prisma/schema.baseline.prisma --script
+```
+
+Only if the diff is empty (or you have reconciled every difference and confirmed the schema matches), mark the baseline as applied and deploy the later migrations:
+
+```powershell
+npx prisma migrate resolve --applied 0_init
+npx prisma migrate deploy
+npx prisma generate
+```
+
+If the diff shows any unexpected changes, stop and review it before running `migrate resolve` or `migrate deploy`. The dual-provider migration preserves existing RAWG-backed rows and their UserGame relations while separating internal game IDs from external IGDB/RAWG IDs.
 
 ## Email verification
 
-The app uses Neon Managed Better Auth email verification with one-time codes. Before enabling the required-verification setting on a live branch, deploy the updated UI and verify the complete sign-up, code delivery, code verification, sign-in, and password-reset flows. Neon documentation recommends a dedicated SMTP provider for production delivery; the shared sender is intended for development and testing.
+The app uses Neon Managed Better Auth email verification with one-time codes. The required-verification setting must be enabled on the Neon branch used by the deployment. Before enabling it on a live branch, deploy the updated UI and verify sign-up, code delivery, code verification, sign-in, and password-reset flows. Neon recommends a dedicated SMTP provider for production delivery; the shared sender is intended for development and testing.
 
 ## Features
 
