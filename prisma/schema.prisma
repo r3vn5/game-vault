@@ -36,20 +36,42 @@ model FriendRequest {
 }
 
 model Game {
-  igdbId          Int         @id @unique
-  name            String
-  summary         String?
-  description     String?
-  releaseDate     DateTime?
-  coverUrl        String?
-  backgroundImage String?
-  rating          Float?
-  metacritic      Int?
-  genres          String?
-  platforms       String?
-  developers      String?
-  publishers      String?
-  users           UserGame[]
+  id                        Int         @id @default(autoincrement())
+  igdbId                    Int?        @unique
+  rawgId                    Int?        @unique
+  slug                      String?
+  name                      String
+  summary                   String?
+  description               String?
+  releaseDate               DateTime?
+  coverUrl                  String?
+  backgroundImage           String?
+  rating                    Float?
+  metacritic                Int?
+  genres                    String?
+  platforms                 String?
+  developers                String?
+  publishers                String?
+  igdbRating                Float?
+  igdbRatingCount           Int?
+  igdbAggregatedRating      Float?
+  igdbAggregatedRatingCount Int?
+  rawgRating                Float?
+  rawgRatingCount           Int?
+  metacriticUrl             String?
+  screenshots               String?
+  artworks                  String?
+  videos                    String?
+  themes                    String?
+  gameModes                 String?
+  playerPerspectives        String?
+  gameEngines               String?
+  ageRating                 String?
+  franchises                String?
+  collections               String?
+  websites                  String?
+  playtime                  Int?
+  users                     UserGame[]
 }
 
 model UserGame {
@@ -57,7 +79,7 @@ model UserGame {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   gameId    Int
-  game      Game     @relation(fields: [gameId], references: [igdbId], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
   status    String
   hours     Float?
   rating    Float?
