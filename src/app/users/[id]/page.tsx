@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
@@ -61,4 +61,9 @@ export default function PublicUserPage() {
       {library.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لم يضف هذا اللاعب ألعاباً إلى مكتبته بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{library.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p>{item.rating!=null&&<p className="text-xs text-[var(--color-accent)] mt-1">تقييمه: {item.rating}/10</p>}</Link>)}</div>}
     </div>
   </main>;
+}
+
+
+export default function PublicUserPage(){
+  return <Suspense fallback={<main className="min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>}><PublicUserContent /></Suspense>;
 }
