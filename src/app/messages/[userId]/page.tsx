@@ -1,13 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 type Person={id:string;name:string|null;image:string|null};
 type Message={id:string;senderId:string;receiverId:string;content:string;createdAt:string;readAt:string|null};
 
-export default function ChatPage(){
+function ChatContent(){
   const {userId}=useParams<{userId:string}>();
   const router=useRouter();
   const [other,setOther]=useState<Person|null>(null);
@@ -43,4 +43,9 @@ export default function ChatPage(){
     </section>
     <form onSubmit={send} className="flex gap-2 border-t border-[var(--color-border)] pt-4"><input value={text} onChange={e=>setText(e.target.value)} maxLength={2000} placeholder="اكتب رسالة..." className="flex-1 min-w-0 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)] px-4 py-3 text-white outline-none"/><button disabled={sending||!text.trim()} className="rounded-xl bg-white text-black px-5 font-bold disabled:opacity-50">{sending?"...":"إرسال"}</button></form>
   </div></main>;
+}
+
+
+export default function ChatPage(){
+  return <Suspense fallback={<main className="min-h-screen grid place-items-center text-white">جاري فتح المحادثة...</main>}><ChatContent /></Suspense>;
 }
