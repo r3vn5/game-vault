@@ -7,7 +7,11 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "cf:install": "npm install --no-save --package-lock=false @opennextjs/cloudflare@1.20.20 wrangler @prisma/adapter-neon@6.19.0",
+    "cf:build": "npm run cf:install && npx opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && npx opennextjs-cloudflare preview",
+    "cf:deploy": "npm run cf:build && npx opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@neon/auth": "^0.9.0",
