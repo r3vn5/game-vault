@@ -22,37 +22,6 @@ type User = {
   library: LibraryItem[];
 };
 
-// ✅ دالة ضغط الصورة وتحويلها لـ Base64 (لرفعها من الجهاز)
-function compressImage(file: File, maxDim: number, quality = 0.7): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-        if (width >= height && width > maxDim) {
-          height = (height * maxDim) / width;
-          width = maxDim;
-        } else if (height > width && height > maxDim) {
-          width = (width * maxDim) / height;
-          height = maxDim;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return reject(new Error("Canvas error"));
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = e.target?.result as string;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function ProfilePage() {
   const [mode, setMode] = useState<"view" | "edit">("edit");
   const [user, setUser] = useState<User | null>(null);
@@ -108,93 +77,68 @@ export default function ProfilePage() {
     }
   }
 
-  // ✅ رفع صورة من الجهاز
+  // ✅ دالة رفع الصور الصحيحة
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, field: "image" | "banner") {
-  const file = e.target.files?.[0];
-  if (!file) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  try {
-    setMessage("⏳ جاري رفع الصورة...");
-    
-    // تحويل الملف إلى base64
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result as string;
+    try {
+      setMessage("⏳ جاري رفع الصورة...");
       
-      // استدعاء API الرفع الجديد
-      const res = await fetch("/api/upload", {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = reader.result as string;
+        
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64 }),
+        });
+        
+        const data = await res.json();
+        
+        if (data.url) {
+          setFormData((f) => ({ ...f, [field]: data.url }));
+          setMessage("✅ تم رفع الصورة بنجاح!");
+          setTimeout(() => setMessage(""), 2000);
+        } else {
+          setMessage("❌ فشل رفع الصورة: " + (data.error || ""));
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error(error);
+      setMessage("❌ خطأ في الاتصال");
+    }
+  }
+
+  // ✅ دالة حفظ البروفايل الصحيحة
+  async function saveProfile(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setMessage("");
+
+    try {
+      const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: base64 }),
+        body: JSON.stringify(formData),
       });
-      
-      const data = await res.json();
-      
-      if (data.url) {
-        // تحديث الحالة بالرابط الجديد
-        setFormData((f) => ({ ...f, [field]: data.url }));
-        setMessage("✅ تم رفع الصورة بنجاح!");
-        
-        // حفظ الرابط في قاعدة البيانات فوراً
-        await saveProfile(new Event("submit") as any); 
-      } else {
-        setMessage("❌ فشل رفع الصورة");
-      }
-    };
-    reader.readAsDataURL(file);
-  } catch (error) {
-    console.error(error);
-    setMessage("❌ خطأ في الاتصال");
-  }
-}
 
-async function saveProfile(e: React.FormEvent) {
-  e.preventDefault();
-  setSaving(true);
-  setMessage("");
-
-  try {
-    const res = await fetch("/api/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: formData.email,
-        name: formData.name,
-        image: formData.image, // رابط الصورة الجديد من ImgBB
-        banner: formData.banner, // رابط البنر الجديد
-        bio: formData.bio,
-        favoriteGenre: formData.favoriteGenre,
-      }),
-    });
-
-    const data = await res.json();
-    if (data.success) {
-      setUser(data.user);
-      setMessage("✅ تم حفظ بياناتك وصورك بنجاح!");
-      setTimeout(() => setMode("view"), 1500);
-    } else {
-      setMessage("❌ " + (data.error || "فشل الحفظ"));
-    }
-  } catch (error) {
-    console.error(error);
-    setMessage("❌ فشل الاتصال بالخادم");
-  } finally {
-    setSaving(false);
-  }
-}
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("arcade_user_email", formData.email);
         setUser(data.user);
-        setMessage("✅ تم الحفظ!");
+        setMessage("✅ تم حفظ بياناتك بنجاح!");
         setTimeout(() => {
           setMode("view");
           setMessage("");
-        }, 1200);
+        }, 1500);
       } else {
         setMessage("❌ " + (data.error || "فشل الحفظ"));
       }
-    } catch {
+    } catch (error) {
+      console.error(error);
       setMessage("❌ فشل الاتصال بالخادم.");
     } finally {
       setSaving(false);
@@ -212,8 +156,6 @@ async function saveProfile(e: React.FormEvent) {
   // ============ وضع العرض ============
   if (mode === "view" && user) {
     const lib = user.library ?? [];
-
-    // ✅ حسابات فعلية من البيانات
     const ratings = lib.filter((i) => i.rating && i.rating > 0).map((i) => i.rating!);
     const avgRating = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
     const totalHours = lib.reduce((sum, i) => sum + (i.hours || 0), 0);
@@ -222,17 +164,10 @@ async function saveProfile(e: React.FormEvent) {
     const backlogCount = lib.filter((i) => i.status === "backlog").length;
     const droppedCount = lib.filter((i) => i.status === "dropped").length;
 
-    // ✅ فلترة حسب التبويب
-    const filtered =
-      activeTab === "all" ? lib : lib.filter((i) => i.status === activeTab);
-
+    const filtered = activeTab === "all" ? lib : lib.filter((i) => i.status === activeTab);
     const displayName = user.name || "مستخدم";
-    const displayImage =
-      user.image ||
-      `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.email)}`;
-    const displayBanner =
-      user.banner ||
-      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=2000&auto=format&fit=crop";
+    const displayImage = user.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.email)}`;
+    const displayBanner = user.banner || "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=2000&auto=format&fit=crop";
 
     const tabs = [
       { key: "all", label: "الكل", count: lib.length },
@@ -250,13 +185,11 @@ async function saveProfile(e: React.FormEvent) {
           </Link>
         </div>
 
-        {/* البانر */}
         <div className="relative w-full h-48 sm:h-64 md:h-80 bg-[var(--color-bg-secondary)] overflow-hidden">
           <img src={displayBanner} alt="Banner" className="w-full h-full object-cover opacity-80" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-primary)] via-transparent to-transparent" />
         </div>
 
-        {/* الترويسة */}
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 -mt-16 sm:-mt-20 mb-8">
             <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-[var(--color-bg-primary)] overflow-hidden bg-[var(--color-bg-secondary)] shadow-xl">
@@ -271,9 +204,7 @@ async function saveProfile(e: React.FormEvent) {
                 {avgRating && (
                   <div className="flex items-center gap-1.5 bg-[#fbbf24]/15 text-[#fbbf24] px-3 py-1.5 rounded-full text-sm font-bold border border-[#fbbf24]/30">
                     <span>{avgRating.toFixed(1)}</span>
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
                   </div>
                 )}
               </div>
@@ -286,7 +217,6 @@ async function saveProfile(e: React.FormEvent) {
             </div>
           </div>
 
-          {/* ✅ إحصائيات فعلية */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
             <div className="flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border)]">
               <span className="text-2xl font-bold text-white">{completedCount}</span>
@@ -306,7 +236,6 @@ async function saveProfile(e: React.FormEvent) {
             </div>
           </div>
 
-          {/* ✅ تبويبات تفاعلية */}
           <div className="border-b border-[var(--color-border)] mb-8 overflow-x-auto">
             <nav className="flex gap-6 min-w-max">
               {tabs.map((tab) => (
@@ -383,7 +312,6 @@ async function saveProfile(e: React.FormEvent) {
             <input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg px-4 py-3 text-white outline-none focus:border-[var(--color-accent)]" />
           </div>
 
-          {/* ✅ رفع البنر من الجهاز */}
           <div>
             <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">صورة البنر (من جهازك)</label>
             <div
@@ -399,7 +327,6 @@ async function saveProfile(e: React.FormEvent) {
             <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, "banner")} />
           </div>
 
-          {/* ✅ رفع صورة البروفايل من الجهاز */}
           <div>
             <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">صورة البروفايل (من جهازك)</label>
             <div className="flex items-center gap-4">
