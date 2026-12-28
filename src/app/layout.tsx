@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import MobileNav from "@/components/mobile-nav";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
- subsets: ["latin"], // إضافة دعم العربي
+  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ARCADE INDEX | اكتشف ألعابك القادمة",
-  description: "ابحث في قاعدة ألعاب IGDB وأنشئ مكتبتك الشخصية بأسلوب احترافي.",
+  title: "Game Vault — Your Personal Game Journal",
+  description: "اكتشف الألعاب، ابنِ مكتبتك، قيّم تجاربك وشاركها مع أصدقائك.",
 };
 
 export default function RootLayout({
@@ -23,13 +24,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
+    <html lang="ar" dir="rtl" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-screen flex flex-col">
         {children}
+        <MobileNav />
       </body>
     </html>
   );
