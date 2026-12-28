@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // OpenNext on Cloudflare Workers does not yet fully support Cache Components.
+  // Keep standard rendering enabled for reliable Worker runtime compatibility.
   turbopack: {
     rules: {
       "*.css": {

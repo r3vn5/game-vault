@@ -37,14 +37,14 @@ function GameCard({ game }: { game: Game }) {
     <div className="game-cover">
       {game.coverUrl ? <img src={game.coverUrl} alt={game.name} loading="lazy" /> : <div className="cover-empty">NO COVER</div>}
       <div className="cover-overlay"><span>عرض التفاصيل <span aria-hidden="true">↗</span></span></div>
-      {game.metacritic != null && <span className="cover-score">{game.metacritic}</span>}
+      {game.metacritic != null && <span className="cover-score">MC {game.metacritic}</span>}
     </div>
     <div className="pt-3 px-0.5">
       <h3 className="line-clamp-1 text-sm font-bold text-white group-hover:text-[var(--color-accent)] transition-colors">{game.name}</h3>
       <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{year ?? "موعد الإصدار غير محدد"}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {game.igdbRating != null && <span className="score-chip score-igdb">IGDB {Math.round(game.igdbRating)}</span>}
-        {game.rawgRating != null && <span className="score-chip">RAWG {game.rawgRating.toFixed(1)}</span>}
+        {game.rawgRating != null && <span className="score-chip">RAWG {game.rawgRating.toFixed(1)}</span>}{game.metacritic != null && <span className="score-chip score-metacritic">MC {game.metacritic}</span>}
       </div>
     </div>
   </Link>;

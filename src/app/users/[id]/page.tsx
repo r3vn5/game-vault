@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-type GameItem = { id: string; status: string; hours: number | null; rating: number | null; game: { id: number; name: string; coverUrl: string | null } };
+type GameItem = { id: string; status: string; hours: number | null; rating: number | null; game: { id: number; name: string; coverUrl: string | null; metacritic: number | null } };
 type PublicUser = { id: string; name: string | null; image: string | null; banner: string | null; bio: string | null; favoriteGenre: string | null; library: GameItem[]; _count: { followers: number; following: number } };
 
 function PublicUserContent() {
@@ -57,7 +57,7 @@ function PublicUserContent() {
         {[{label:"الألعاب",value:library.length},{label:"المتابعون",value:user._count.followers},{label:"يتابع",value:user._count.following},{label:"مكتملة",value:library.filter(g=>g.status==="completed").length}].map(x=><div key={x.label} className="rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-4 text-center"><p className="text-2xl font-bold text-white">{x.value}</p><p className="text-xs text-[var(--color-text-secondary)] mt-1">{x.label}</p></div>)}
       </div>
       <h2 className="text-xl font-bold text-white mb-5">مكتبة الألعاب</h2>
-      {library.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لم يضف هذا اللاعب ألعاباً إلى مكتبته بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{library.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p>{item.rating!=null&&<p className="text-xs text-[var(--color-accent)] mt-1">تقييمه: {item.rating}/10</p>}</Link>)}</div>}
+      {library.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لم يضف هذا اللاعب ألعاباً إلى مكتبته بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{library.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p><div className="mt-1 flex flex-wrap gap-2">{item.rating!=null&&<p className="text-xs text-[var(--color-accent)]">تقييمه: {item.rating}/10</p>}{item.game.metacritic!=null&&<p className="text-xs text-emerald-300">Metacritic: {item.game.metacritic}/100</p>}</div></Link>)}</div>}
     </div>
   </main>;
 }
