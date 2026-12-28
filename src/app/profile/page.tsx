@@ -1,363 +1,88 @@
 "use client";
 
-import { useState, useEffect, FormEvent, useRef } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
 
-type GameInfo = { igdbId: number; name: string; coverUrl: string | null };
-type LibraryItem = {
-  id: string;
-  status: string;
-  hours: number | null;
-  rating: number | null;
-  review: string | null;
-  game: GameInfo;
-};
-type User = {
-  name: string | null;
-  email: string;
-  image: string | null;
-  banner: string | null;
-  bio: string | null;
-  favoriteGenre: string | null;
-  library: LibraryItem[];
-};
+type GameInfo = { id: number; name: string; coverUrl: string | null };
+type LibraryItem = { id: string; status: string; hours: number | null; rating: number | null; game: GameInfo };
+type User = { name: string | null; email: string; image: string | null; banner: string | null; bio: string | null; favoriteGenre: string | null; library: LibraryItem[] };
 
 export default function ProfilePage() {
-  const [mode, setMode] = useState<"view" | "edit">("edit");
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
+  const router=useRouter();
+  const [user,setUser]=useState<User|null>(null);
+  const [form,setForm]=useState({name:"",image:"",banner:"",bio:"",favoriteGenre:""});
+  const [editing,setEditing]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [message,setMessage]=useState("");
+  const [tab,setTab]=useState("all");
+  const avatarRef=useRef<HTMLInputElement>(null);
+  const bannerRef=useRef<HTMLInputElement>(null);
 
-  const avatarInputRef = useRef<HTMLInputElement>(null);
-  const bannerInputRef = useRef<HTMLInputElement>(null);
-
-  const [formData, setFormData] = useState({
-    email: "",
-    name: "",
-    image: "",
-    banner: "",
-    bio: "",
-    favoriteGenre: "",
-  });
-
-  useEffect(() => {
-    const savedEmail = localStorage.getItem("arcade_user_email");
-    if (savedEmail) {
-      setFormData((f) => ({ ...f, email: savedEmail }));
-      fetchProfile(savedEmail);
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
-  async function fetchProfile(email: string) {
-    try {
-      const res = await fetch(`/api/profile?email=${encodeURIComponent(email)}`);
-      const data = await res.json();
-      if (data.user) {
-        setUser(data.user);
-        setFormData({
-          email: data.user.email,
-          name: data.user.name ?? "",
-          image: data.user.image ?? "",
-          banner: data.user.banner ?? "",
-          bio: data.user.bio ?? "",
-          favoriteGenre: data.user.favoriteGenre ?? "",
-        });
-        setMode("view");
-      } else {
-        setMode("edit");
-      }
-    } catch {
-      setMode("edit");
-    } finally {
-      setLoading(false);
-    }
+  async function load(){
+    const response=await fetch("/api/profile");
+    const data=await response.json();
+    if(response.status===401){router.replace("/auth");return;}
+    if(!response.ok)throw new Error(data.error||"تعذر تحميل الملف الشخصي");
+    setUser(data.user);
+    setForm({name:data.user.name||"",image:data.user.image||"",banner:data.user.banner||"",bio:data.user.bio||"",favoriteGenre:data.user.favoriteGenre||""});
   }
+  useEffect(()=>{load().catch(e=>setMessage(e.message)).finally(()=>setLoading(false));},[]);
 
-  // ✅ دالة رفع الصور الصحيحة (داخل المكون)
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, field: "image" | "banner") {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      setMessage("⏳ جاري رفع الصورة...");
-      
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64 = reader.result as string;
-        
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: base64 }),
-        });
-        
-        const data = await res.json();
-        
-        if (data.url) {
-          setFormData((f) => ({ ...f, [field]: data.url }));
-          setMessage("✅ تم رفع الصورة بنجاح!");
-          setTimeout(() => setMessage(""), 2000);
-        } else {
-          setMessage("❌ فشل رفع الصورة: " + (data.error || ""));
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error(error);
-      setMessage("❌ خطأ في الاتصال");
-    }
+  async function upload(file:File|undefined,field:"image"|"banner"){
+    if(!file)return;
+    const body=new FormData();body.append("file",file);
+    setMessage("جاري رفع الصورة...");
+    const response=await fetch("/api/upload",{method:"POST",body});
+    const data=await response.json();
+    if(!response.ok){setMessage(data.error||"فشل رفع الصورة");return;}
+    setForm(f=>({...f,[field]:data.url}));setMessage("تم رفع الصورة بنجاح");
   }
-
-  // ✅ دالة حفظ البروفايل الصحيحة (داخل المكون)
-  async function saveProfile(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setMessage("");
-
-    try {
-      const res = await fetch("/api/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-      if (data.success) {
-        localStorage.setItem("arcade_user_email", formData.email);
-        setUser(data.user);
-        setMessage("✅ تم حفظ بياناتك بنجاح!");
-        setTimeout(() => {
-          setMode("view");
-          setMessage("");
-        }, 1500);
-      } else {
-        setMessage("❌ " + (data.error || "فشل الحفظ"));
-      }
-    } catch (error) {
-      console.error(error);
-      setMessage("❌ فشل الاتصال بالخادم.");
-    } finally {
-      setSaving(false);
-    }
+  async function save(e:FormEvent){
+    e.preventDefault();setSaving(true);setMessage("");
+    try{
+      const response=await fetch("/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"فشل الحفظ");
+      setUser({...data.user,library:user?.library||[]});setEditing(false);setMessage("تم حفظ الملف الشخصي");
+    }catch(e){setMessage(e instanceof Error?e.message:"حدث خطأ");}
+    finally{setSaving(false);}
   }
+  async function signOut(){await authClient.signOut();router.replace("/auth");router.refresh();}
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-[var(--color-text-secondary)]">
-        جاري التحميل...
+  if(loading)return <main className="min-h-screen grid place-items-center text-white">جاري التحميل...</main>;
+  if(!user)return <main className="min-h-screen grid place-items-center text-white"><div>{message||"تعذر تحميل الحساب"} <Link href="/auth" className="text-[var(--color-accent)]">تسجيل الدخول</Link></div></main>;
+
+  const library=user.library||[];
+  const completed=library.filter(g=>g.status==="completed").length;
+  const hours=library.reduce((sum,g)=>sum+(g.hours||0),0);
+  const ratings=library.map(g=>g.rating).filter((x):x is number=>x!==null&&x>0);
+  const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
+  const visible=tab==="all"?library:library.filter(g=>g.status===tab);
+
+  return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
+    <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><Link href="/following" className="text-sm text-[var(--color-accent)]">المتابعة</Link><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
+    <div className="mt-6 h-48 sm:h-64 bg-[var(--color-bg-secondary)] overflow-hidden">{user.banner?<img src={user.banner} alt="غلاف الحساب" className="w-full h-full object-cover"/>:null}</div>
+    <div className="max-w-5xl mx-auto px-4">
+      <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-end -mt-14 mb-8">
+        <img src={user.image||"https://api.dicebear.com/7.x/initials/svg?seed=Player"} alt="" className="w-28 h-28 rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-bg-secondary)] object-cover"/>
+        <div className="flex-1 text-right"><h1 className="text-3xl font-bold text-white">{user.name||"Player"}</h1><p className="text-sm text-[var(--color-text-secondary)]">{user.email}</p><p className="mt-2 text-[var(--color-text-secondary)]">{user.bio||"لم تضف نبذة بعد."}</p></div>
+        <button onClick={()=>setEditing(!editing)} className="rounded-lg bg-white text-black px-4 py-2 font-bold text-sm">{editing?"إغلاق التعديل":"تعديل الملف"}</button>
       </div>
-    );
-  }
-
-  // ============ وضع العرض ============
-  if (mode === "view" && user) {
-    const lib = user.library ?? [];
-    const ratings = lib.filter((i) => i.rating && i.rating > 0).map((i) => i.rating!);
-    const avgRating = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
-    const totalHours = lib.reduce((sum, i) => sum + (i.hours || 0), 0);
-    const completedCount = lib.filter((i) => i.status === "completed").length;
-    const playingCount = lib.filter((i) => i.status === "playing").length;
-    const backlogCount = lib.filter((i) => i.status === "backlog").length;
-    const droppedCount = lib.filter((i) => i.status === "dropped").length;
-
-    const filtered = activeTab === "all" ? lib : lib.filter((i) => i.status === activeTab);
-    const displayName = user.name || "مستخدم";
-    const displayImage = user.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.email)}`;
-    const displayBanner = user.banner || "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=2000&auto=format&fit=crop";
-
-    const tabs = [
-      { key: "all", label: "الكل", count: lib.length },
-      { key: "completed", label: "مكتملة", count: completedCount },
-      { key: "playing", label: "قيد اللعب", count: playingCount },
-      { key: "backlog", label: "قائمة الانتظار", count: backlogCount },
-      { key: "dropped", label: "متروكة", count: droppedCount },
-    ];
-
-    return (
-      <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
-          <Link href="/" className="text-[var(--color-text-secondary)] hover:text-white text-sm flex items-center gap-2 transition-colors">
-            ← العودة للرئيسية
-          </Link>
-        </div>
-
-        <div className="relative w-full h-48 sm:h-64 md:h-80 bg-[var(--color-bg-secondary)] overflow-hidden">
-          <img src={displayBanner} alt="Banner" className="w-full h-full object-cover opacity-80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-primary)] via-transparent to-transparent" />
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 -mt-16 sm:-mt-20 mb-8">
-            <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-[var(--color-bg-primary)] overflow-hidden bg-[var(--color-bg-secondary)] shadow-xl">
-              <img src={displayImage} alt={displayName} className="w-full h-full object-cover" />
-            </div>
-            <div className="flex-1 mb-2 text-right w-full">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-3xl font-bold text-white">{displayName}</h1>
-                  <p className="text-[var(--color-text-secondary)] font-medium text-sm">{user.email}</p>
-                </div>
-                {avgRating && (
-                  <div className="flex items-center gap-1.5 bg-[#fbbf24]/15 text-[#fbbf24] px-3 py-1.5 rounded-full text-sm font-bold border border-[#fbbf24]/30">
-                    <span>{avgRating.toFixed(1)}</span>
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
-                  </div>
-                )}
-              </div>
-              <p className="text-[var(--color-text-secondary)] mt-3 max-w-2xl leading-relaxed text-sm sm:text-base">
-                {user.bio || "لم تتم إضافة نبذة بعد."}
-              </p>
-              <button onClick={() => setMode("edit")} className="inline-block mt-4 text-xs text-[var(--color-accent)] hover:underline">
-                ✏️ تعديل بيانات الحساب
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-            <div className="flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border)]">
-              <span className="text-2xl font-bold text-white">{completedCount}</span>
-              <span className="text-xs text-[var(--color-text-secondary)] mt-1">مكتملة</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border)]">
-              <span className="text-2xl font-bold text-white">{totalHours}h</span>
-              <span className="text-xs text-[var(--color-text-secondary)] mt-1">إجمالي الساعات</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border)]">
-              <span className="text-2xl font-bold text-white">{user.favoriteGenre || "—"}</span>
-              <span className="text-xs text-[var(--color-text-secondary)] mt-1">النوع المفضل</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-[var(--color-bg-secondary)] rounded-xl border border-[var(--color-border)]">
-              <span className="text-2xl font-bold text-[#fbbf24]">{avgRating ? avgRating.toFixed(1) : "—"}</span>
-              <span className="text-xs text-[var(--color-text-secondary)] mt-1">متوسط التقييم</span>
-            </div>
-          </div>
-
-          <div className="border-b border-[var(--color-border)] mb-8 overflow-x-auto">
-            <nav className="flex gap-6 min-w-max">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`pb-4 text-sm font-bold transition-colors relative whitespace-nowrap ${
-                    activeTab === tab.key ? "text-white" : "text-[var(--color-text-secondary)] hover:text-white"
-                  }`}
-                >
-                  {tab.label} <span className="opacity-60">({tab.count})</span>
-                  {activeTab === tab.key && <div className="absolute bottom-0 right-0 w-full h-0.5 bg-[var(--color-accent)]" />}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          {filtered.length === 0 ? (
-            <div className="text-center py-16 text-[var(--color-text-secondary)] bg-[var(--color-bg-secondary)]/30 rounded-2xl border border-dashed border-[var(--color-border)]">
-              <p className="text-lg">لا توجد ألعاب في هذا القسم.</p>
-              <Link href="/" className="inline-block mt-2 text-sm text-[var(--color-accent)] hover:underline">
-                ابدأ البحث وأضف ألعابك 🎮
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
-              {filtered.map((item) => (
-                <Link key={item.id} href={`/games/${item.game.igdbId}`} className="group">
-                  <div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-border)] group-hover:border-[var(--color-accent)] transition-colors">
-                    {item.game.coverUrl ? (
-                      <img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-[var(--color-text-secondary)] p-2 text-center">{item.game.name}</div>
-                    )}
-                  </div>
-                  <p className="text-sm text-white mt-2 line-clamp-1 group-hover:text-[var(--color-accent)] transition-colors">{item.game.name}</p>
-                  <div className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] mt-1">
-                    {item.rating && <span className="text-[#fbbf24]">★ {item.rating.toFixed(1)}</span>}
-                    {item.hours ? <span>⏱️ {item.hours}h</span> : null}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    );
-  }
-
-  // ============ وضع التعديل ============
-  return (
-    <main className="min-h-screen bg-[var(--color-bg-primary)] py-12 px-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="flex justify-between items-center mb-2">
-          <Link href="/" className="text-[var(--color-text-secondary)] hover:text-white text-sm">← الرئيسية</Link>
-          {user && <button onClick={() => setMode("view")} className="text-[var(--color-accent)] text-sm hover:underline">عرض الحساب</button>}
-        </div>
-        <h1 className="text-3xl font-bold text-white mb-2 text-right">إعدادات الحساب</h1>
-        <p className="text-[var(--color-text-secondary)] mb-8 text-right">خصّص ملفك وارفع صورك من جهازك.</p>
-
-        {message && (
-          <div className={`p-4 rounded-lg mb-6 text-right font-medium ${message.includes("✅") ? "bg-green-900/30 text-green-400 border border-green-800" : "bg-red-900/30 text-red-400 border border-red-800"}`}>
-            {message}
-          </div>
-        )}
-
-        <form onSubmit={saveProfile} className="space-y-6 text-right">
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">البريد الإلكتروني (معرف الحساب)</label>
-            <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg px-4 py-3 text-white outline-none focus:border-[var(--color-accent)]" required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">الاسم المعروض</label>
-            <input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg px-4 py-3 text-white outline-none focus:border-[var(--color-accent)]" />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">صورة البنر (من جهازك)</label>
-            <div
-              onClick={() => bannerInputRef.current?.click()}
-              className="relative w-full h-40 rounded-xl overflow-hidden border-2 border-dashed border-[var(--color-border)] hover:border-[var(--color-accent)] cursor-pointer bg-[var(--color-bg-secondary)] transition-colors"
-            >
-              {formData.banner ? (
-                <img src={formData.banner} alt="Banner preview" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[var(--color-text-secondary)] text-sm">📷 اضغط لاختيار صورة البنر</div>
-              )}
-            </div>
-            <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, "banner")} />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">صورة البروفايل (من جهازك)</label>
-            <div className="flex items-center gap-4">
-              <div
-                onClick={() => avatarInputRef.current?.click()}
-                className="w-24 h-24 rounded-full overflow-hidden border-2 border-dashed border-[var(--color-border)] hover:border-[var(--color-accent)] cursor-pointer bg-[var(--color-bg-secondary)] transition-colors flex-shrink-0"
-              >
-                {formData.image ? (
-                  <img src={formData.image} alt="Avatar preview" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[var(--color-text-secondary)] text-xs">📷</div>
-                )}
-              </div>
-              <span className="text-xs text-[var(--color-text-secondary)]">دائري — اضغط لاختيار صورة</span>
-            </div>
-            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, "image")} />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">النبذة التعريفية</label>
-            <textarea value={formData.bio} onChange={(e) => setFormData({ ...formData, bio: e.target.value })} rows={3} className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg px-4 py-3 text-white outline-none focus:border-[var(--color-accent)]" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">النوع المفضل</label>
-            <input type="text" value={formData.favoriteGenre} onChange={(e) => setFormData({ ...formData, favoriteGenre: e.target.value })} placeholder="مثال: RPG, Sci-Fi" className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg px-4 py-3 text-white outline-none focus:border-[var(--color-accent)]" />
-          </div>
-          <button type="submit" disabled={saving} className="w-full bg-white text-black font-bold py-3.5 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50">
-            {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
-          </button>
-        </form>
-      </div>
-    </main>
-  );
+      {message&&<p className="mb-5 text-sm text-[var(--color-accent)]">{message}</p>}
+      {editing&&<form onSubmit={save} className="mb-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5 space-y-4">
+        <label className="block text-sm text-white">الاسم<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} maxLength={60} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
+        <div><p className="text-sm text-white mb-2">صورة الغلاف</p><button type="button" onClick={()=>bannerRef.current?.click()} className="w-full h-28 rounded-lg border border-dashed border-[var(--color-border)] overflow-hidden">{form.banner?<img src={form.banner} alt="" className="w-full h-full object-cover"/>:"اختيار صورة"}</button><input ref={bannerRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e=>upload(e.target.files?.[0],"banner")}/></div>
+        <div><p className="text-sm text-white mb-2">الصورة الشخصية</p><button type="button" onClick={()=>avatarRef.current?.click()} className="w-24 h-24 rounded-full border border-dashed border-[var(--color-border)] overflow-hidden">{form.image?<img src={form.image} alt="" className="w-full h-full object-cover"/>:"اختيار"}</button><input ref={avatarRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={e=>upload(e.target.files?.[0],"image")}/></div>
+        <label className="block text-sm text-white">نبذة<textarea value={form.bio} onChange={e=>setForm({...form,bio:e.target.value})} maxLength={500} rows={3} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
+        <label className="block text-sm text-white">النوع المفضل<input value={form.favoriteGenre} onChange={e=>setForm({...form,favoriteGenre:e.target.value})} maxLength={80} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] p-3"/></label>
+        <button disabled={saving} className="rounded-lg bg-white text-black font-bold px-6 py-3 disabled:opacity-50">{saving?"جاري الحفظ...":"حفظ التغييرات"}</button>
+      </form>}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">{[{label:"الألعاب",value:library.length},{label:"مكتملة",value:completed},{label:"ساعات اللعب",value:hours},{label:"متوسط التقييم",value:avg?avg.toFixed(1):"—"}].map(x=><div key={x.label} className="rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-4 text-center"><p className="text-2xl font-bold text-white">{x.value}</p><p className="text-xs text-[var(--color-text-secondary)] mt-1">{x.label}</p></div>)}</div>
+      <div className="flex gap-5 border-b border-[var(--color-border)] mb-6 overflow-x-auto">{[{id:"all",label:"الكل"},{id:"completed",label:"مكتملة"},{id:"playing",label:"ألعبها"},{id:"backlog",label:"لاحقاً"},{id:"dropped",label:"متروكة"}].map(x=><button key={x.id} onClick={()=>setTab(x.id)} className={"pb-3 whitespace-nowrap text-sm "+(tab===x.id?"text-white border-b-2 border-[var(--color-accent)]":"text-[var(--color-text-secondary)]")}>{x.label}</button>)}</div>
+      {visible.length===0?<p className="text-center text-[var(--color-text-secondary)] py-12">لا توجد ألعاب هنا بعد.</p>:<div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">{visible.map(item=><Link href={"/games/"+item.game.id} key={item.id} className="group"><div className="aspect-[3/4] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">{item.game.coverUrl?<img src={item.game.coverUrl} alt={item.game.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform"/>:<div className="p-3 text-white">{item.game.name}</div>}</div><p className="text-sm text-white mt-2 line-clamp-2">{item.game.name}</p></Link>)}</div>}
+    </div>
+  </main>;
 }
