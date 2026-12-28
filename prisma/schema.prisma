@@ -1,3 +1,4 @@
+
 generator client {
   provider   = "prisma-client-js"
   engineType = "client"
@@ -16,13 +17,13 @@ model User {
   banner           String?
   bio              String?
   favoriteGenre    String?
-  library          UserGame[]
-  sentRequests     FriendRequest[] @relation("FriendRequestSender")
-  receivedRequests FriendRequest[] @relation("FriendRequestReceiver")
+  receivedMessages DirectMessage[] @relation("MessageReceiver")
+  sentMessages     DirectMessage[] @relation("MessageSender")
   following        Follow[]        @relation("FollowFrom")
   followers        Follow[]        @relation("FollowTo")
-  sentMessages     DirectMessage[] @relation("MessageSender")
-  receivedMessages DirectMessage[] @relation("MessageReceiver")
+  receivedRequests FriendRequest[] @relation("FriendRequestReceiver")
+  sentRequests     FriendRequest[] @relation("FriendRequestSender")
+  library          UserGame[]
 }
 
 model FriendRequest {
@@ -32,8 +33,8 @@ model FriendRequest {
   status     String   @default("pending")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
-  sender     User     @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver   User     @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender     User     @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@unique([senderId, receiverId])
   @@index([receiverId, status])
@@ -54,14 +55,14 @@ model Follow {
 }
 
 model DirectMessage {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   senderId   String
   receiverId String
   content    String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime  @default(now())
   readAt     DateTime?
-  sender     User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver   User     @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiver   User      @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender     User      @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([senderId, receiverId, createdAt])
   @@index([receiverId, senderId, createdAt])
@@ -69,10 +70,8 @@ model DirectMessage {
 }
 
 model Game {
-  id                        Int         @id @default(autoincrement())
-  igdbId                    Int?        @unique
-  rawgId                    Int?        @unique
-  slug                      String?
+  id                        Int        @id @default(autoincrement())
+  igdbId                    Int?       @unique
   name                      String
   summary                   String?
   description               String?
@@ -85,38 +84,40 @@ model Game {
   platforms                 String?
   developers                String?
   publishers                String?
-  igdbRating                Float?
-  igdbRatingCount           Int?
+  ageRating                 String?
+  artworks                  String?
+  collections               String?
+  franchises                String?
+  gameEngines               String?
+  gameModes                 String?
   igdbAggregatedRating      Float?
   igdbAggregatedRatingCount Int?
+  igdbRating                Float?
+  igdbRatingCount           Int?
+  metacriticUrl             String?
+  playerPerspectives        String?
+  playtime                  Int?
+  rawgId                    Int?       @unique
   rawgRating                Float?
   rawgRatingCount           Int?
-  metacriticUrl             String?
   screenshots               String?
-  artworks                  String?
-  videos                    String?
+  slug                      String?
   themes                    String?
-  gameModes                 String?
-  playerPerspectives        String?
-  gameEngines               String?
-  ageRating                 String?
-  franchises                String?
-  collections               String?
+  videos                    String?
   websites                  String?
-  playtime                  Int?
   users                     UserGame[]
 }
 
 model UserGame {
-  id     String @id @default(cuid())
+  id     String  @id @default(cuid())
   userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   gameId Int
-  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
   status String
   hours  Float?
   rating Float?
   review String?
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game   Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@unique([userId, gameId])
 }

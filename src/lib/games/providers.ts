@@ -25,19 +25,48 @@ function requiredEnv(name: string) {
   if (!value) throw new Error(`Missing ${name}. Add it to Vercel and .env.local.`);
   return value;
 }
+
 async function getIgdbToken() {
-  if (igdbToken && igdbToken.expiresAt > Date.now() + 60_000) return igdbToken.value;
+  if (igdbToken && igdbToken.expiresAt > Date.now() + 60_000) {
+    return igdbToken.value;
+  }
+
   const clientId = requiredEnv("IGDB_CLIENT_ID");
+  const clientSecret = requiredEnv("IGDB_CLIENT_SECRET");
+
   const url = new URL("https://id.twitch.tv/oauth2/token");
   url.searchParams.set("client_id", clientId);
-  url.searchParams.set("client_secret", requiredEnv("IGDB_CLIENT_SECRET"));
+  url.searchParams.set("client_secret", clientSecret);
   url.searchParams.set("grant_type", "client_credentials");
-  const response = await fetch(url, { method: "POST", cache: "no-store" });
-  if (!response.ok) throw new Error("IGDB authentication failed. Check IGDB_CLIENT_ID and IGDB_CLIENT_SECRET.");
-  const payload = await response.json() as { access_token: string; expires_in: number };
-  igdbToken = { value: payload.access_token, expiresAt: Date.now() + payload.expires_in * 1000 };
+
+  const response = await fetch(url, {
+    method: "POST",
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    console.error("Twitch OAuth error:", {
+      status: response.status,
+      details: errorBody,
+    });
+
+    throw new Error(`IGDB authentication failed (HTTP ${response.status}). Check server logs.`);
+  }
+
+  const payload = await response.json() as {
+    access_token: string;
+    expires_in: number;
+  };
+
+  igdbToken = {
+    value: payload.access_token,
+    expiresAt: Date.now() + payload.expires_in * 1000,
+  };
+
   return payload.access_token;
 }
+
 function imageUrl(imageId?: string, size = "t_720p") {
   return imageId ? `https://images.igdb.com/igdb/image/upload/${size}/${imageId}.jpg` : null;
 }
