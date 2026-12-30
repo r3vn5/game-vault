@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,7 +13,7 @@ const items = [
   { href: "/updates", label: "التحديثات", icon: "↗" },
 ];
 
-export default function MobileNav() {
+function MobileNavContent() {
   const pathname = usePathname();
   if (pathname.startsWith("/auth")) return null;
 
@@ -28,5 +29,13 @@ export default function MobileNav() {
         );
       })}
     </nav>
+  );
+}
+
+export default function MobileNav() {
+  return (
+    <Suspense fallback={null}>
+      <MobileNavContent />
+    </Suspense>
   );
 }
