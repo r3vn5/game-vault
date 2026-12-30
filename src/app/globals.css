@@ -24,10 +24,5 @@
 .gv-page .rounded-xl.border,.gv-page .rounded-2xl.border{box-shadow:0 14px 45px #00000012}
 .gv-page .bg-white{background:#c4f36b!important;color:#10150d!important}
 .gv-page .text-black{color:#10150d!important}
-.gv-page .text-\\[var\\(--color-accent\\)\\]{color:#c4f36b}
-.gv-page .border-\\[var\\(--color-border\\)\\]{border-color:#28312b}
-.gv-page .bg-\\[var\\(--color-bg-secondary\\)\\]{background:#121613}
-.gv-page .hover\\:bg-\\[var\\(--color-bg-primary\\)\\]:hover{background:#090b0a}
-.gv-page .aspect-\\[3\\/4\\]{box-shadow:0 12px 28px #0005}
 .gv-page iframe{background:#080a08}
 @media(max-width:760px){.gv-page{padding-bottom:92px}.gv-page .sticky{position:static}.gv-page .max-w-5xl,.gv-page .max-w-6xl{max-width:100%}.gv-page .text-5xl{font-size:2.25rem}.gv-page .text-6xl{font-size:2.65rem}}
