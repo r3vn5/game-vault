@@ -40,7 +40,7 @@ export default function FriendsPage() {
   }
   const person=(p:Person)=> <Link href={"/users/"+p.id} className="flex items-center gap-3 min-w-0 hover:opacity-80"><img src={p.image||"https://api.dicebear.com/7.x/initials/svg?seed=Player"} className="w-11 h-11 rounded-full object-cover" alt="" /><div className="min-w-0"><p className="text-white font-semibold truncate">{p.name||"Player"}</p><p className="text-xs text-[var(--color-text-secondary)]">عرض الملف الشخصي</p></div></Link>;
 
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-10"><div className="max-w-3xl mx-auto">
+  return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] px-4 py-10"><div className="max-w-3xl mx-auto">
     <div className="flex justify-between items-center mb-8"><div><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><h1 className="text-3xl font-bold text-white mt-3">الأصدقاء</h1></div><div className="flex gap-4"><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><Link href="/profile" className="text-sm text-[var(--color-accent)]">ملفي الشخصي</Link></div></div>
     {message&&<p className="mb-5 rounded-lg bg-[var(--color-bg-secondary)] p-3 text-sm text-white">{message}</p>}
     <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5 mb-6"><h2 className="text-lg font-bold text-white mb-3">ابحث عن لاعبين</h2><input value={query} onChange={e=>void search(e.target.value)} placeholder="الاسم أو البريد الإلكتروني..." className="w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-4 py-3 text-white outline-none" />
