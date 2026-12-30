@@ -20,7 +20,7 @@ export default function MessagesPage(){
     setItems(data.conversations||[]);
   }
   useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));const timer=setInterval(()=>load().catch(()=>{}),7000);return()=>clearInterval(timer);},[]);
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-10"><div className="max-w-3xl mx-auto">
+  return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] px-4 py-10"><div className="max-w-3xl mx-auto">
     <div className="flex justify-between items-center mb-8"><div><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><h1 className="text-3xl font-bold text-white mt-3">الرسائل</h1></div><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link></div>
     {error&&<p className="text-sm text-red-400 mb-4">{error}</p>}
     <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
