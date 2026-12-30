@@ -9,6 +9,7 @@ const items = [
   { href: "/friends", label: "الأصدقاء", icon: "♧" },
   { href: "/following", label: "المتابعة", icon: "◎" },
   { href: "/messages", label: "الرسائل", icon: "✉" },
+  { href: "/updates", label: "التحديثات", icon: "↗" },
 ];
 
 export default function MobileNav() {
