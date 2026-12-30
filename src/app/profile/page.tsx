@@ -52,8 +52,8 @@ export default function ProfilePage() {
   }
   async function signOut(){await authClient.signOut();router.replace("/auth");router.refresh();}
 
-  if(loading)return <main className="min-h-screen grid place-items-center text-white">جاري التحميل...</main>;
-  if(!user)return <main className="min-h-screen grid place-items-center text-white"><div>{message||"تعذر تحميل الحساب"} <Link href="/auth" className="text-[var(--color-accent)]">تسجيل الدخول</Link></div></main>;
+  if(loading)return <main className="gv-page min-h-screen grid place-items-center text-white">جاري التحميل...</main>;
+  if(!user)return <main className="gv-page min-h-screen grid place-items-center text-white"><div>{message||"تعذر تحميل الحساب"} <Link href="/auth" className="text-[var(--color-accent)]">تسجيل الدخول</Link></div></main>;
 
   const library=user.library||[];
   const completed=library.filter(g=>g.status==="completed").length;
@@ -62,7 +62,7 @@ export default function ProfilePage() {
   const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
   const visible=tab==="all"?library:library.filter(g=>g.status===tab);
 
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
+  return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] pb-20">
     <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><Link href="/following" className="text-sm text-[var(--color-accent)]">المتابعة</Link><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
     <div className="mt-6 h-48 sm:h-64 bg-[var(--color-bg-secondary)] overflow-hidden">{user.banner?<img src={user.banner} alt="غلاف الحساب" className="w-full h-full object-cover"/>:null}</div>
     <div className="max-w-5xl mx-auto px-4">
