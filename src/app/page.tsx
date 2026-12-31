@@ -1,97 +1,22 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 
-type Game = {
-  id: number; igdbId: number | null; name: string; summary: string | null;
-  releaseDate: string | null; coverUrl: string | null; genres: string[];
-  igdbRating: number | null; rawgRating: number | null; metacritic: number | null;
-};
-
-const nav = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/profile", label: "مكتبتي" },
-  { href: "/friends", label: "الأصدقاء" },
-  { href: "/following", label: "المتابعة" },
-  { href: "/messages", label: "الرسائل" },
-];
-const featured = [
-  { name: "Elden Ring", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_hero.jpg", label: "رحلة لا تُنسى" },
-  { name: "Control", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/870780/library_hero.jpg", label: "عالم غامض" },
-  { name: "Hollow Knight", image: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_hero.jpg", label: "استكشف المجهول" },
-];
-
-function Brand() {
-  return <Link href="/" className="gv-brand" aria-label="Game Vault"><span className="gv-brand-icon">G</span><span>GAME<span>VAULT</span></span></Link>;
-}
-function GameCard({ game }: { game: Game }) {
-  const year = game.releaseDate ? new Date(game.releaseDate).getUTCFullYear() : null;
-  return <Link href={"/games/" + game.id} className="gv-game-card">
-    <div className="gv-game-cover">{game.coverUrl ? <img src={game.coverUrl} alt={game.name} loading="lazy" /> : <div className="gv-cover-empty">NO COVER</div>}
-      {game.metacritic != null && <span className="gv-metacritic">{game.metacritic}</span>}</div>
-    <div className="gv-game-meta"><strong>{game.name}</strong><span>{year ?? "تاريخ الإصدار غير معروف"}</span>
-      <div>{game.igdbRating != null && <small>IGDB {Math.round(game.igdbRating)}</small>}{game.rawgRating != null && <small>RAWG {game.rawgRating.toFixed(1)}</small>}</div>
-    </div>
-  </Link>;
-}
-export default function Home() {
-  const [query, setQuery] = useState("");
-  const [games, setGames] = useState<Game[]>([]);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (query.trim().length < 2) { setMessage("اكتب حرفين على الأقل للبحث."); setSearched(true); return; }
-    setLoading(true); setMessage(""); setGames([]); setSearched(true);
-    try {
-      const response = await fetch("/api/search?q=" + encodeURIComponent(query.trim()));
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذّر البحث.");
-      setGames(data.games ?? []);
-      if (!data.games?.length) setMessage("ما لقينا نتائج. جرّب اسم لعبة مختلف.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "حدث خطأ أثناء البحث."); }
-    finally { setLoading(false); }
-  }
-  return <div className="gv-shell">
-    <header className="gv-header"><div className="gv-header-inner">
-      <Brand />
-      <nav className="gv-nav" aria-label="التنقل الرئيسي">{nav.map(item => <Link key={item.href} href={item.href} className={item.href === "/" ? "active" : ""}>{item.label}</Link>)}</nav>
-      <div className="gv-header-actions"><Link href="/updates" className="gv-updates-link">التحديثات <i>↗</i></Link><Link href="/auth" className="gv-login">دخول الحساب</Link></div>
-    </div></header>
-    <main className="gv-main">
-      <section className="gv-hero">
-        <div className="gv-hero-copy">
-          <div className="gv-kicker"><span /> مساحة اللاعب، بطريقتك</div>
-          <h1>مو بس تلعبها.<br /><em>خلّها تنحفظ.</em></h1>
-          <p>كل ألعابك بمكان واحد. اكتشف تجارب جديدة، ابنِ مكتبتك، قيّم ألعابك وتابع رحلات أصدقائك.</p>
-          <form className="gv-search" onSubmit={search}><span aria-hidden="true">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="ابحث عن لعبة..." aria-label="ابحث عن لعبة" /><button disabled={loading}>{loading ? "..." : "ابحث"} <b>↗</b></button></form>
-          <div className="gv-data-note">GAME DATABASE <span>IGDB</span><span>RAWG</span><span>METACRITIC</span></div>
-        </div>
-        <div className="gv-feature-art"><div className="gv-feature-backdrop" />
-          {featured.map((game, index) => <div key={game.name} className={"gv-feature-card gv-feature-" + (index + 1)} style={{ backgroundImage: 'linear-gradient(0deg,rgba(5,8,7,.88),transparent 70%),url("' + game.image + '")' }}><span>{game.label}</span><strong>{game.name}</strong></div>)}
-          <div className="gv-feature-stamp"><b>YOUR</b><b>GAME</b><b>STORY.</b></div>
-        </div>
-      </section>
-      {searched ? <section className="gv-section gv-results" aria-live="polite">
-        <div className="gv-section-heading"><div><span className="gv-overline">DISCOVERY / SEARCH</span><h2>نتائج البحث <small>{games.length}</small></h2></div><button onClick={() => { setSearched(false); setGames([]); setMessage(""); setQuery(""); }}>مسح البحث ×</button></div>
-        {loading ? <div className="gv-empty">جاري البحث في مكتبة الألعاب...</div> : message ? <div className="gv-empty">{message}</div> : <div className="gv-games-grid">{games.map(game => <GameCard key={game.id} game={game} />)}</div>}
-      </section> : <>
-        <section className="gv-shortcuts" aria-label="اختصارات">
-          <Link href="/profile"><span>01</span><div><b>مكتبتك</b><small>نظّم ألعابك وتابع تقدمك</small></div><i>↗</i></Link>
-          <Link href="/friends"><span>02</span><div><b>المجتمع</b><small>اكتشف اللاعبين وأصدقاءك</small></div><i>↗</i></Link>
-          <Link href="/updates"><span>03</span><div><b>آخر التحديثات</b><small>تابع تطور Game Vault</small></div><i>↗</i></Link>
-        </section>
-        <section className="gv-section"><div className="gv-section-heading"><div><span className="gv-overline">MAKE IT YOURS</span><h2>مكتبتك. قصتك.</h2></div><p>مو مجرد قائمة ألعاب — سجلّ رحلتك كلاعب.</p></div>
-          <div className="gv-feature-links">
-            <Link href="/profile" className="gv-feature-link gv-library-link"><span>YOUR COLLECTION / 01</span><div><b>كل ألعابك،<br />مرتّبة بمكان واحد.</b><small>افتح مكتبتك الشخصية ↗</small></div></Link>
-            <Link href="/friends" className="gv-feature-link gv-community-link"><span>YOUR PEOPLE / 02</span><div><b>ذوقك مو<br />لازم يبقى وحدك.</b><small>اكتشف مجتمع اللاعبين ↗</small></div></Link>
-            <Link href="/profile" className="gv-feature-link gv-journal-link"><span>YOUR JOURNAL / 03</span><div><b>قيّمها، اكتب عنها،<br />وتذكّرها.</b><small>وثّق تجربتك ↗</small></div></Link>
-          </div>
-        </section>
-      </>}
-      <footer className="gv-footer"><Brand /><span>مساحة تحفظ كل تجربة لعب.</span><small>GAME VAULT © 2026</small></footer>
-    </main>
-  </div>;
+type Game = { id:number; name:string; summary:string|null; releaseDate:string|null; coverUrl:string|null; genres:string[]; themes?:string[]; metacritic:number|null; igdbRating:number|null; rawgRating:number|null };
+const nav = [{href:"/",label:"Home"},{href:"/profile",label:"مكتبتي"},{href:"/friends",label:"الأصدقاء"},{href:"/following",label:"المتابعة"},{href:"/messages",label:"الرسائل"}];
+function Brand(){return <Link href="/" className="ks-brand" aria-label="كشكول"><span className="ks-mark"><svg viewBox="0 0 44 44" fill="none"><path d="M9 8.5h18.5a7.5 7.5 0 0 1 7.5 7.5v20H16.5A7.5 7.5 0 0 1 9 28.5v-20Z" stroke="currentColor" strokeWidth="2.4"/><path d="M15 14h13M15 20h13M15 26h8M34.5 10.5l-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg></span><span className="ks-brand-name">كشكول<span>.</span></span></Link>}
+function GameCard({game,index=0}:{game:Game;index?:number}){const year=game.releaseDate?new Date(game.releaseDate).getUTCFullYear():null;return <Link href={"/games/"+game.id} className="ks-game-card"><div className="ks-poster">{game.coverUrl?<img src={game.coverUrl} alt={game.name} loading="lazy"/>:<div className="ks-no-poster">KASHKOOL</div>}<span className="ks-card-index">{String(index+1).padStart(2,"0")}</span>{game.metacritic!=null&&<span className="ks-score">{game.metacritic}<small>MC</small></span>}</div><div className="ks-game-info"><strong>{game.name}</strong><span>{[year,game.genres?.slice(0,2).join(" · ")].filter(Boolean).join(" / ")||"اكتشف اللعبة"}</span><div className="ks-rating-line">{game.igdbRating!=null&&<small>IGDB {Math.round(game.igdbRating)}</small>}{game.rawgRating!=null&&<small>RAWG {game.rawgRating.toFixed(1)}/5</small>}</div></div></Link>}
+export default function Home(){
+ const [query,setQuery]=useState("");const [games,setGames]=useState<Game[]>([]);const [recommended,setRecommended]=useState<Game[]>([]);const [message,setMessage]=useState("");const [searching,setSearching]=useState(false);const [prompt,setPrompt]=useState("");const [aiGames,setAiGames]=useState<Game[]>([]);const [aiMessage,setAiMessage]=useState("");const [aiLoading,setAiLoading]=useState(false);
+ useEffect(()=>{let active=true;fetch("/api/recommendations").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر تحميل المقترحات");return d;}).then(d=>{if(active)setRecommended(d.games||[]);}).catch(()=>{if(active)setMessage("تعذر تحميل المقترحات حالياً. جرّب البحث عن لعبة بالاسم.");});return()=>{active=false};},[]);
+ async function search(e:FormEvent<HTMLFormElement>){e.preventDefault();if(query.trim().length<2){setMessage("اكتب حرفين على الأقل للبحث.");return;}setSearching(true);setMessage("");setGames([]);try{const r=await fetch("/api/search?q="+encodeURIComponent(query.trim()));const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر البحث");setGames(d.games||[]);if(!d.games?.length)setMessage("ما لقينا نتائج. جرّب اسم مختلف.");}catch(err){setMessage(err instanceof Error?err.message:"حدث خطأ أثناء البحث.");}finally{setSearching(false);}}
+ async function discover(e:FormEvent<HTMLFormElement>){e.preventDefault();if(prompt.trim().length<3){setAiMessage("اوصف لنا الأجواء أو النوع اللي تحبه.");return;}setAiLoading(true);setAiMessage("");setAiGames([]);try{const r=await fetch("/api/recommend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر توليد المقترحات");setAiGames(d.games||[]);if(!d.games?.length)setAiMessage("ما حصلنا تطابق قوي. جرّب وصفاً أبسط.");}catch(err){setAiMessage(err instanceof Error?err.message:"حدث خطأ.");}finally{setAiLoading(false);}}
+ return <div className="ks-shell"><header className="ks-header"><div className="ks-header-inner"><Brand/><nav className="ks-nav" aria-label="التنقل الرئيسي">{nav.map(x=><Link key={x.href} href={x.href} className={x.href==="/"?"active":""}>{x.label}</Link>)}</nav><div className="ks-actions"><Link href="/updates">التحديثات</Link><Link href="/auth" className="ks-login">دخول الحساب ↗</Link></div></div></header>
+ <main className="ks-main"><section className="ks-welcome"><div className="ks-welcome-copy"><span className="ks-eyebrow"><i/> دفتر اكتشافات اللاعب</span><h1>مو كل لعبة<br/>تستاهل وقتك.<br/><em>خلّ نختار الصح.</em></h1><p>كشكولك الشخصي للألعاب — اكتشف تجارب تستحق، رتّب مكتبتك، وخلي كل تقييم إله مكان.</p><form className="ks-search" onSubmit={search}><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث عن لعبة، سلسلة، أو عنوان..." aria-label="البحث عن لعبة"/><button disabled={searching}>{searching?"...":"بحث ↗"}</button></form>{message&&<p className="ks-inline-message" role="status">{message}</p>}</div><div className="ks-welcome-art"><div className="ks-art-glow"/><div className="ks-art-note"><span>YOUR NEXT</span><b>FAVORITE<br/>GAME.</b><small>CURATED FOR YOU · 2026</small></div><div className="ks-art-orbit ks-orbit-one"/><div className="ks-art-orbit ks-orbit-two"/><div className="ks-art-symbol">ك</div></div></section>
+ {games.length>0&&<section className="ks-section"><div className="ks-section-head"><div><span className="ks-overline">SEARCH RESULTS</span><h2>نتائج البحث</h2></div><button onClick={()=>{setGames([]);setQuery("");}}>إغلاق ×</button></div><div className="ks-game-grid">{games.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div></section>}
+ <section className="ks-section ks-picks"><div className="ks-section-head"><div><span className="ks-overline">THE GOOD STUFF / 01</span><h2>ألعاب تستحق وقتك</h2><p>اختيارات مبنية على تقييمات اللاعبين والنقاد المتاحة، مو ترشيحات عشوائية.</p></div><span className="ks-section-mark">01 — 18</span></div>{recommended.length?<div className="ks-game-rail">{recommended.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div>:<p className="ks-empty">جاري تجهيز قائمة الألعاب المقترحة...</p>}</section>
+ <section className="ks-discover"><div className="ks-discover-intro"><span className="ks-overline">KASHKOOL DISCOVERY / 02</span><h2>احچيلي شنو جوّك.<br/><em>وأرشحلك لعبة.</em></h2><p>اكتب وصفك بطريقتك: «أريد أكشن سريع بعالم سريالي وغامض» أو «قصة نفسية ونهايتها تلخبطني». نطابق الوصف مع أنواع ومواضيع الألعاب وتقييماتها.</p><div className="ks-prompt-chips"><button type="button" onClick={()=>setPrompt("أكشن سريع وعالم سريالي وغامض")}>أكشن + سريالية</button><button type="button" onClick={()=>setPrompt("رعب نفسي وأجواء ثقيلة وألغاز")}>رعب نفسي وألغاز</button><button type="button" onClick={()=>setPrompt("قصة قوية وشخصيات عميقة وعالم مفتوح")}>قصة وشخصيات</button></div></div><form className="ks-discover-form" onSubmit={discover}><label htmlFor="ks-prompt">وصف اللعبة اللي تدور عليها</label><textarea id="ks-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="مثلاً: لعبة أكشن بمنظور ثالث، عالم سريالي، قتال ممتع وقصة غامضة..." rows={4}/><button disabled={aiLoading}>{aiLoading?"نفتّش بدفترك...":"طلعلي ألعاب تناسبني ↗"}</button>{aiMessage&&<p role="status">{aiMessage}</p>}</form></section>
+ {aiGames.length>0&&<section className="ks-section"><div className="ks-section-head"><div><span className="ks-overline">YOUR MATCHES</span><h2>هاي أقرب اختيارات لوصفك</h2></div></div><div className="ks-game-grid">{aiGames.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div></section>}
+ <section className="ks-bottom-links"><Link href="/profile"><span>01 / COLLECTION</span><b>مكتبتك، مرتبة مثل ما تحب.</b><small>افتح مكتبتك ↗</small></Link><Link href="/friends"><span>02 / COMMUNITY</span><b>اكتشف ذوق اللاعبين.</b><small>روح للأصدقاء ↗</small></Link><Link href="/updates"><span>03 / JOURNAL</span><b>كل جديد عن كشكول.</b><small>آخر التحديثات ↗</small></Link></section><footer className="ks-footer"><Brand/><span>دفتر كل لعبة تستحق أن تُتذكّر.</span><small>KASHKOOL © 2026</small></footer></main></div>;
 }
