@@ -24,11 +24,11 @@ export async function POST(request:NextRequest){
   const ranked=games.map(game=>{
    const haystack=norm([game.name,game.summary??"",...(game.genres??[]),...(game.themes??[])].join(" "));
    const hits=keys.filter(key=>signals[key].some(word=>haystack.includes(norm(word)))).length;
-   const quality=(game.metacritic??0)*0.035+(game.igdbRating??0)*0.015;
+   const quality=(game.metacritic??0)*0.035;
    return {game,score:hits*3+quality};
   }).sort((a,b)=>b.score-a.score);
-  const matches=ranked.filter(item=>item.score>0).slice(0,12).map(item=>item.game);
-  return NextResponse.json({games:matches.length?matches:ranked.slice(0,8).map(item=>item.game),matched:keys});
+  const matches=ranked.filter(item=>item.score>0&&item.game.metacritic!=null).slice(0,12).map(item=>item.game);
+  return NextResponse.json({games:matches.length?matches:ranked.filter(item=>item.game.metacritic!=null).slice(0,8).map(item=>item.game),matched:keys});
  }catch(error){
   console.error("Smart recommendations failed:",error);
   return NextResponse.json({error:"تعذر إنشاء الترشيحات حالياً."},{status:502});
