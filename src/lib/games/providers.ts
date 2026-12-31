@@ -194,7 +194,8 @@ export async function getRecommendedGames(){
  ]);
  const rawgGames=rawgPayload.results??[];
  const saved=await Promise.all(igdbGames.map(async game=>{
-  const rawg=rawgGames.find(item=>normalizeName(item.name)===normalizeName(game.name));
+  let rawg=rawgGames.find(item=>normalizeName(item.name)===normalizeName(game.name));
+  if(rawg){const existing=await db.game.findUnique({where:{rawgId:rawg.id},select:{id:true,igdbId:true}});if(existing&&existing.igdbId!==game.id)rawg=null;else if(existing&&!existing.igdbId)await db.game.update({where:{id:existing.id},data:{igdbId:game.id}});}
   const releaseDate=game.first_release_date?new Date(game.first_release_date*1000):rawg?.released?new Date(rawg.released):null;
   const genres=game.genres?.map(x=>x.name)??rawg?.genres?.map(x=>x.name)??[];
   const coverUrl=imageUrl(game.cover?.image_id,"t_cover_big")??rawg?.background_image??null;
