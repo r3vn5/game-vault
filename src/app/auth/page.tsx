@@ -75,11 +75,11 @@ function AuthForm() {
   const needsPassword = mode === "signin" || mode === "signup" || mode === "reset";
   const needsOtp = mode === "verify" || mode === "reset";
 
-  return <main className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)] px-4 py-12">
-    <section className="w-full max-w-md bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-2xl p-7">
+  return <main className="ks-auth-screen min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)] px-4 py-12">
+    <section className="ks-auth-panel w-full max-w-md bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-2xl p-7">
       <Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link>
       <h1 className="text-3xl font-bold text-white mt-7 mb-2">{title}</h1>
-      <p className="text-sm text-[var(--color-text-secondary)] mb-7">حسابك يحفظ مكتبتك وتقييماتك وأصدقاءك على Game Vault.</p>
+      <p className="text-sm text-[var(--color-text-secondary)] mb-7">حسابك يحفظ مكتبتك وتقييماتك وأصدقاءك على كشكول.</p>
       <form onSubmit={submit} className="space-y-4">
         {mode === "signup" && <label className="block text-sm text-white">الاسم المعروض<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={60} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-4 py-3" /></label>}
         <label className="block text-sm text-white">البريد الإلكتروني<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={mode === "verify" || mode === "reset"} className="mt-2 w-full rounded-lg bg-[var(--color-bg-primary)] border border-[var(--color-border)] px-4 py-3 disabled:opacity-70" /></label>
