@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getRecommendedGames } from "@/lib/games/providers";
-
-// IGDB/RAWG requests must run at request time, never during static prerendering.
-export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    // Defer external IGDB/RAWG requests until an actual HTTP request arrives.
+    await connection();
+
     const games = await getRecommendedGames();
     return NextResponse.json(
       { games },
