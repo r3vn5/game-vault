@@ -7,7 +7,7 @@ type Game = { id:number; name:string; summary:string|null; releaseDate:string|nu
 
 const nav = [
   { href:"/", label:"الرئيسية" },
-  { href:"/explore", label:"استكشف" },
+  { href:"/#discover", label:"استكشف" },
   { href:"/profile", label:"مكتبتي" },
   { href:"/friends", label:"المجتمع" },
 ];
@@ -122,7 +122,7 @@ export default function Home(){
     <section className="ks-quick-links" aria-label="اختصارات كشكول">
       <Link href="/profile"><span className="ks-quick-icon">▤</span><span><b>مكتبتك</b><small>كل ألعابك بمكان واحد</small></span><i>↗</i></Link>
       <Link href="/friends"><span className="ks-quick-icon">◎</span><span><b>مجتمع اللاعبين</b><small>أصدقاء وتقييمات وقوائم</small></span><i>↗</i></Link>
-      <Link href="/explore"><span className="ks-quick-icon">⌕</span><span><b>اكتشف لعبة</b><small>ابحث حسب ذوقك</small></span><i>↗</i></Link>
+      <Link href="/#discover"><span className="ks-quick-icon">⌕</span><span><b>اكتشف لعبة</b><small>ابحث حسب ذوقك</small></span><i>↗</i></Link>
     </section>
 
     {games.length>0&&<section className="ks-section ks-results"><SectionHeading eyebrow="SEARCH / RESULTS" title="نتائج البحث" action={<button type="button" onClick={()=>{setGames([]);setQuery("");}}>إغلاق ×</button>}/><div className="ks-game-grid">{games.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div></section>}
@@ -132,7 +132,7 @@ export default function Home(){
       {recommended.length?<div className="ks-game-rail">{recommended.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div>:<div className="ks-loading-state"><span className="ks-loader"/>جاري تجهيز اختيارات كشكول...</div>}
     </section>
 
-    <section className="ks-discover">
+    <section id="discover" className="ks-discover">
       <div className="ks-discover-intro"><span className="ks-overline">KASHKOOL DISCOVERY / 02</span><h2>مزاجك يحدد<br/><em>اللعبة الجاية.</em></h2><p>مو لازم تعرف اسم اللعبة. احچيلنا عن التجربة اللي تريدها: أجواء، قصة، قتال، مدة لعب أو حتى إحساس معين. نخلي بحثك نقطة بداية للاكتشاف.</p>
         <div className="ks-prompt-chips">{moods.map(m=><button key={m.label} type="button" onClick={()=>setPrompt(m.prompt)}>{m.label}</button>)}</div>
       </div>
