@@ -50,3 +50,19 @@ export async function POST(request: NextRequest, { params }: Context) {
     return NextResponse.json({ error: "فشل الحفظ" }, { status: 500 });
   }
 }
+ 
+export async function DELETE(_request: NextRequest, { params }: Context) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "يجب تسجيل الدخول" }, { status: 401 });
+    const { id } = await params;
+    const gameId = Number(id);
+    if (!Number.isSafeInteger(gameId) || gameId <= 0) return NextResponse.json({ error: "ID غير صالح" }, { status: 400 });
+    const removed = await db.userGame.deleteMany({ where: { userId: user.id, gameId } });
+    if (!removed.count) return NextResponse.json({ error: "اللعبة غير موجودة في مكتبتك" }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Library removal error:", error);
+    return NextResponse.json({ error: "تعذر إزالة اللعبة من مكتبتك" }, { status: 500 });
+  }
+}

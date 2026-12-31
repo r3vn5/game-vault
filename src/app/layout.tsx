@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import MobileNav from "@/components/mobile-nav";
+import SiteHeader from "@/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-screen flex flex-col">
+        <Suspense fallback={null}><SiteHeader /></Suspense>
         {children}
         <MobileNav />
       </body>

@@ -46,6 +46,7 @@ function GameContent() {
   const [entry, setEntry] = useState<UserGameEntry | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(0);
   const [hours, setHours] = useState(0);
@@ -79,6 +80,22 @@ function GameContent() {
     load();
     return () => { active = false; };
   }, [gameId]);
+
+  async function removeEntry() {
+    if (!entry || removing) return;
+    setRemoving(true); setMessage("");
+    try {
+      const response = await fetch(`/api/games/${gameId}/user`, { method: "DELETE" });
+      const payload = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) router.push("/auth");
+        throw new Error(payload.error || "تعذر إزالة اللعبة");
+      }
+      setEntry(null); setRating(0); setHours(0); setReview(""); setStatus("backlog");
+      setMessage("تمت إزالة اللعبة من مكتبتك.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "فشلت الإزالة"); }
+    finally { setRemoving(false); }
+  }
 
   async function saveEntry() {
     setSaving(true); setMessage("");
@@ -125,13 +142,11 @@ function GameContent() {
       <div className="space-y-7">
         <section>
           <h2 className="text-xl font-bold text-white mb-3">التقييمات</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Score label="Metacritic" value={game.metacritic} count={null} href={game.metacriticUrl} />
-            <Score label="IGDB Community" value={game.igdbRating} count={game.igdbRatingCount} />
-            <Score label="IGDB Critics" value={game.igdbAggregatedRating} count={game.igdbAggregatedRatingCount} />
-            <Score label="RAWG Players" value={game.rawgRating == null ? null : game.rawgRating * 20} count={game.rawgRatingCount} suffix="/100" href={game.sources.rawg} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Score label="Metacritic · تقييم النقاد" value={game.metacritic} count={null} href={game.metacriticUrl} />
+            <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"><p className="text-xs text-[var(--color-text-secondary)] mb-2">تقييمك الشخصي</p><p className="text-3xl font-extrabold text-white">{entry?.rating == null ? "—" : entry.rating.toFixed(1)}<span className="text-xs font-normal text-[var(--color-text-secondary)] mr-1">/10</span></p><p className="text-xs text-[var(--color-text-secondary)] mt-1">رأيك أنت، مو تقييم عام.</p></div>
           </div>
-          <p className="text-xs text-[var(--color-text-secondary)] mt-2">كل تقييم معروض حسب مقياس مصدره الأصلي؛ تقييم RAWG محوّل من 5 إلى 100 للعرض فقط.</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-2">نعرض Metacritic كمقياس نقدي خارجي، ونفصل عنه تقييمك الشخصي.</p>
         </section>
 
         <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5">
@@ -193,6 +208,7 @@ function GameContent() {
           </label>
           {message && <p role="status" className="text-sm text-[var(--color-accent)]">{message}</p>}
           <button onClick={saveEntry} disabled={saving} className="w-full rounded-lg bg-[var(--color-accent)] py-3 font-bold text-black disabled:opacity-50">{saving ? "جاري الحفظ..." : "حفظ في مكتبتي"}</button>
+          {entry && <button onClick={removeEntry} disabled={removing} className="w-full rounded-lg border border-red-400/30 py-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50">{removing ? "جاري الإزالة..." : "إزالة من مكتبتي"}</button>}
         </div>
       </aside>
     </div>
