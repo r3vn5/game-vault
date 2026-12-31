@@ -233,7 +233,7 @@ export async function getRecommendedGames(){
     });
     return {id:row.id,name:row.name,summary:row.summary,releaseDate:row.releaseDate?.toISOString()??null,coverUrl:row.coverUrl,genres,themes:game.themes?.map(x=>x.name)??[],metacritic:row.metacritic};
   }));
-  const eligible=saved.filter((game):game is NonNullable<typeof game>=>Boolean(game&&game.metacritic!==null));
+  const eligible=saved.filter((game)=>game!==null&&game.metacritic!==null);
   const qualityPool=eligible.filter(game=>(game.metacritic??0)>=65);
   const pool=(qualityPool.length>=18?qualityPool:eligible).sort((a,b)=>(b.metacritic??0)-(a.metacritic??0)).slice(0,60);
   return shuffle(shuffle(pool).slice(0,18));
