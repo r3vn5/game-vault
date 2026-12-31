@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Game = { id:number; name:string; summary:string|null; releaseDate:string|null; coverUrl:string|null; genres:string[]; themes?:string[]; metacritic:number|null };
