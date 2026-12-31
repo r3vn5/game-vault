@@ -340,3 +340,10 @@ body{background:#090b0a;color:#f4f5f1}
 @media(prefers-reduced-motion:reduce){
  .gv-page *,.ks-sub-header *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+@keyframes ksPageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.gv-page{animation:ksPageEnter .38s ease-out both}
+.ks-sub-header{animation:ksPageEnter .3s ease-out both}
+.ks-game-card,.ks-editorial-card{will-change:transform}
+::selection{background:#c4f36b;color:#101510}
+@media(prefers-reduced-motion:reduce){.gv-page,.ks-sub-header{animation:none}}
