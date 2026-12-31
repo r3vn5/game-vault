@@ -46,6 +46,7 @@ function GameContent() {
   const [entry, setEntry] = useState<UserGameEntry | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(0);
   const [hours, setHours] = useState(0);
@@ -79,6 +80,22 @@ function GameContent() {
     load();
     return () => { active = false; };
   }, [gameId]);
+
+  async function removeEntry() {
+    if (!entry || removing) return;
+    setRemoving(true); setMessage("");
+    try {
+      const response = await fetch(`/api/games/${gameId}/user`, { method: "DELETE" });
+      const payload = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) router.push("/auth");
+        throw new Error(payload.error || "تعذر إزالة اللعبة");
+      }
+      setEntry(null); setRating(0); setHours(0); setReview(""); setStatus("backlog");
+      setMessage("تمت إزالة اللعبة من مكتبتك.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "فشلت الإزالة"); }
+    finally { setRemoving(false); }
+  }
 
   async function saveEntry() {
     setSaving(true); setMessage("");
@@ -191,6 +208,7 @@ function GameContent() {
           </label>
           {message && <p role="status" className="text-sm text-[var(--color-accent)]">{message}</p>}
           <button onClick={saveEntry} disabled={saving} className="w-full rounded-lg bg-[var(--color-accent)] py-3 font-bold text-black disabled:opacity-50">{saving ? "جاري الحفظ..." : "حفظ في مكتبتي"}</button>
+          {entry && <button onClick={removeEntry} disabled={removing} className="w-full rounded-lg border border-red-400/30 py-3 text-sm text-red-300 hover:bg-red-400/10 disabled:opacity-50">{removing ? "جاري الإزالة..." : "إزالة من مكتبتي"}</button>}
         </div>
       </aside>
     </div>
