@@ -83,10 +83,6 @@
 /* Light, calm interior pages to match the Kashkool home */
 .gv-page{background:#f3f0e8!important;color:#20231f!important}
 .gv-page .text-white{color:#20231f!important}
-.gv-page .text-[var(--color-text-secondary)]{color:#73776d!important}
-.gv-page .bg-[var(--color-bg-primary)]{background:#f3f0e8!important}
-.gv-page .bg-[var(--color-bg-secondary)]{background:#fffdf7!important}
-.gv-page .border-[var(--color-border)]{border-color:#20231f20!important}
 .gv-page .bg-white{background:#d9ef79!important;color:#20231f!important}
 .gv-page input,.gv-page textarea,.gv-page select{background:#fffdf7!important;color:#20231f!important;border-color:#20231f25!important}
 .gv-page input::placeholder,.gv-page textarea::placeholder{color:#96988c!important}
@@ -188,3 +184,10 @@ body{background:#090b0a;color:#f4f5f1}
 .ks-auth-panel button[type=submit]:hover{box-shadow:0 8px 24px #c4f36b22;transform:translateY(-1px)}
 @media(hover:hover){.ks-game-card:hover .ks-poster{box-shadow:0 20px 42px #0008}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ks-shell *,.ks-auth-screen *{animation:none!important;transition:none!important}}
+
+@keyframes ksRiseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.ks-welcome-copy{animation:ksRiseIn .7s cubic-bezier(.2,.7,.2,1) both}
+.ks-welcome-art{animation:ksRiseIn .85s .08s cubic-bezier(.2,.7,.2,1) both}
+.ks-section,.ks-discover,.ks-bottom-links{scroll-margin-top:100px}
+.ks-search button:active,.ks-discover-form>button:active,.ks-section-head>button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.ks-welcome-copy,.ks-welcome-art{animation:none!important}}
