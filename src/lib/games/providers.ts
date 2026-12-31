@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 
 type IgdbGame = {
+  follows?: number;
   id: number; name: string; slug?: string; summary?: string; storyline?: string;
   first_release_date?: number; cover?: { image_id: string }; artworks?: { image_id: string }[];
   screenshots?: { image_id: string }[]; genres?: { name: string }[]; themes?: { name: string }[];
@@ -182,4 +183,58 @@ export async function getRawgDetails(rawgId: number) {
     metacritic_platforms?: { metascore: number; url: string; platform?: { name?: string } }[];
     esrb_rating?: { name?: string }; playtime?: number;
   }>;
+}
+
+
+type RecommendationRawg = {
+  id:number; name:string; released?:string; background_image?:string;
+  metacritic?:number; metacritic_url?:string; genres?:{name:string}[];
+};
+
+function shuffle<T>(items:T[]):T[] {
+  const result=[...items];
+  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+  return result;
+}
+
+export async function getRecommendedGames(){
+  // IGDB follows is used only as a popularity signal; no IGDB/RAWG user rating is read.
+  const fields="name,slug,summary,first_release_date,cover.image_id,artworks.image_id,genres.name,themes.name,follows";
+  const startPage=1+Math.floor(Math.random()*4);
+  const [igdbGames,rawgPages]=await Promise.all([
+    igdbRequest<IgdbGame[]>("games","fields "+fields+"; where follows > 10; sort follows desc; limit 150;"),
+    Promise.all([startPage,startPage+1,startPage+2].map(async page=>{
+      const url=new URL("https://api.rawg.io/api/games");
+      url.searchParams.set("key",requiredEnv("RAWG_API_KEY"));
+      url.searchParams.set("ordering","-metacritic");
+      url.searchParams.set("page_size","40");
+      url.searchParams.set("page",String(page));
+      const response=await fetch(url,{cache:"no-store"});
+      if(!response.ok)throw new Error("RAWG Metacritic data unavailable.");
+      return (await response.json() as {results?:RecommendationRawg[]}).results??[];
+    }))
+  ]);
+  const rawgGames=rawgPages.flat();
+  const usedRawgIds=new Set<number>();
+  const saved=await Promise.all(igdbGames.map(async game=>{
+    const rawg=rawgGames.find(item=>!usedRawgIds.has(item.id)&&normalizeName(item.name)===normalizeName(game.name)&&typeof item.metacritic==="number");
+    if(!rawg)return null;
+    usedRawgIds.add(rawg.id);
+    const existing=await db.game.findUnique({where:{rawgId:rawg.id},select:{id:true,igdbId:true}});
+    if(existing&&existing.igdbId!==game.id)return null;
+    if(existing&&!existing.igdbId)await db.game.update({where:{id:existing.id},data:{igdbId:game.id}});
+    const releaseDate=game.first_release_date?new Date(game.first_release_date*1000):rawg.released?new Date(rawg.released):null;
+    const genres=game.genres?.map(x=>x.name)??rawg.genres?.map(x=>x.name)??[];
+    const coverUrl=imageUrl(game.cover?.image_id,"t_cover_big")??rawg.background_image??null;
+    const row=await db.game.upsert({
+      where:{igdbId:game.id},
+      create:{name:game.name,igdbId:game.id,slug:game.slug??null,summary:cleanText(game.summary),releaseDate,coverUrl,backgroundImage:imageUrl(game.artworks?.[0]?.image_id)??rawg.background_image??null,metacritic:rawg.metacritic??null,metacriticUrl:rawg.metacritic_url??null,genres:JSON.stringify(genres),themes:JSON.stringify(game.themes?.map(x=>x.name)??[]),rawgId:rawg.id},
+      update:{slug:game.slug??undefined,summary:cleanText(game.summary)??undefined,releaseDate:releaseDate??undefined,coverUrl:coverUrl??undefined,backgroundImage:imageUrl(game.artworks?.[0]?.image_id)??rawg.background_image??undefined,metacritic:rawg.metacritic??undefined,metacriticUrl:rawg.metacritic_url??undefined,genres:JSON.stringify(genres),themes:JSON.stringify(game.themes?.map(x=>x.name)??[])}
+    });
+    return {id:row.id,name:row.name,summary:row.summary,releaseDate:row.releaseDate?.toISOString()??null,coverUrl:row.coverUrl,genres,themes:game.themes?.map(x=>x.name)??[],metacritic:row.metacritic};
+  }));
+  const eligible=saved.flatMap((game)=>game&&game.metacritic!==null?[game]:[]);
+  const qualityPool=eligible.filter(game=>(game.metacritic??0)>=65);
+  const pool=(qualityPool.length>=18?qualityPool:eligible).sort((a,b)=>(b.metacritic??0)-(a.metacritic??0)).slice(0,60);
+  return shuffle(shuffle(pool).slice(0,18));
 }

@@ -39,10 +39,10 @@ function PublicUserContent() {
     const data=await response.json();setBusy(false);setMessage(response.ok?"تم إرسال طلب الصداقة":data.error||"تعذر إرسال الطلب");
   }
 
-  if(loading)return <main className="min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>;
-  if(!user)return <main className="min-h-screen grid place-items-center text-white">{message||"الحساب غير موجود"}</main>;
+  if(loading)return <main className="gv-page min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>;
+  if(!user)return <main className="gv-page min-h-screen grid place-items-center text-white">{message||"الحساب غير موجود"}</main>;
   const library=user.library||[];
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
+  return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] pb-20">
     <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link></div>
     <div className="mt-6 h-48 sm:h-64 bg-[var(--color-bg-secondary)] overflow-hidden">{user.banner?<img src={user.banner} alt="" className="w-full h-full object-cover"/>:null}</div>
     <div className="max-w-5xl mx-auto px-4">
@@ -63,5 +63,5 @@ function PublicUserContent() {
 }
 
 export default function PublicUserPage(){
-  return <Suspense fallback={<main className="min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>}><PublicUserContent /></Suspense>;
+  return <Suspense fallback={<main className="gv-page min-h-screen grid place-items-center text-white">جاري تحميل الحساب...</main>}><PublicUserContent /></Suspense>;
 }

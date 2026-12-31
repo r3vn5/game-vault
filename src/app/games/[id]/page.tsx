@@ -97,14 +97,14 @@ function GameContent() {
     finally { setSaving(false); }
   }
 
-  if (loading) return <main className="min-h-screen grid place-items-center text-white">جاري تحميل تفاصيل اللعبة...</main>;
-  if (!game) return <main className="min-h-screen grid place-items-center text-white"><div>{message || "اللعبة غير موجودة"} <Link href="/" className="underline">الرئيسية</Link></div></main>;
+  if (loading) return <main className="gv-page min-h-screen grid place-items-center text-white">جاري تحميل تفاصيل اللعبة...</main>;
+  if (!game) return <main className="gv-page min-h-screen grid place-items-center text-white"><div>{message || "اللعبة غير موجودة"} <Link href="/" className="underline">الرئيسية</Link></div></main>;
 
   const screenshots = [...game.screenshots, ...game.artworks].filter((url, index, all) => url && all.indexOf(url) === index).slice(0, 12);
   const officialSites = game.websites.filter((site) => site.url?.startsWith("https://") || site.url?.startsWith("http://"));
   const year = game.releaseDate ? new Date(game.releaseDate).getUTCFullYear() : null;
 
-  return <main className="min-h-screen bg-[var(--color-bg-primary)] pb-20">
+  return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] pb-20">
     <div className="relative min-h-[420px] overflow-hidden bg-[var(--color-bg-secondary)]">
       {game.backgroundImage && <img src={game.backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 blur-[1px]" />}
       <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-primary)] via-[var(--color-bg-primary)]/70 to-black/20" />
@@ -200,5 +200,5 @@ function GameContent() {
 }
 
 export default function GamePage() {
-  return <Suspense fallback={<main className="min-h-screen grid place-items-center text-white">جاري التحميل...</main>}><GameContent /></Suspense>;
+  return <Suspense fallback={<main className="gv-page min-h-screen grid place-items-center text-white">جاري التحميل...</main>}><GameContent /></Suspense>;
 }
