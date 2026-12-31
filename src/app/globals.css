@@ -93,3 +93,98 @@
 .gv-page .sticky{background:#fffdf7!important}
 .global-mobile-nav{background:#f3f0e8f2!important;border-top:1px solid #20231f18!important}
 .global-mobile-nav-item{color:#7e8275!important}.global-mobile-nav-active{color:#78883c!important}
+
+
+/* KASHKOOL — deep black, fluid motion */
+:root{
+  color-scheme:dark;
+  --color-bg-primary:#090b0a;
+  --color-bg-secondary:#111613;
+  --color-bg-card:#141a16;
+  --color-text-primary:#f4f5f1;
+  --color-text-secondary:#929b94;
+  --color-border:#ffffff1a;
+  --color-accent:#c4f36b;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:#090b0a;color:#f4f5f1}
+.ks-shell{background:#090b0a;color:#f4f5f1}
+.ks-header{background:#090b0ae8;border-color:#ffffff14}
+.ks-brand{color:#f4f5f1}
+.ks-mark{background:#c4f36b;color:#10150d;box-shadow:0 5px 22px #c4f36b1c}
+.ks-brand-name span{color:#c4f36b}
+.ks-nav a,.ks-actions>a{color:#89948b}
+.ks-nav a:hover,.ks-nav a.active{color:#f4f5f1}
+.ks-actions .ks-login{background:#c4f36b;color:#10150d;transition:transform .2s,box-shadow .2s}
+.ks-actions .ks-login:hover{transform:translateY(-2px);box-shadow:0 8px 24px #c4f36b25}
+.ks-welcome{border-color:#ffffff16}
+.ks-eyebrow,.ks-overline{color:#c4f36b}
+.ks-eyebrow i{background:#c4f36b;box-shadow:0 0 0 5px #c4f36b1c}
+.ks-welcome h1,.ks-section-head h2,.ks-discover h2,.ks-bottom-links b{color:#f4f5f1}
+.ks-welcome h1 em,.ks-discover h2 em{color:#c4f36b}
+.ks-welcome-copy>p,.ks-discover-intro>p{color:#929b94}
+.ks-search{background:#141a16;border-color:#303a32;box-shadow:0 14px 42px #0003;transition:border-color .25s,box-shadow .25s,transform .25s}
+.ks-search:focus-within{border-color:#c4f36b99;box-shadow:0 0 0 4px #c4f36b12,0 18px 45px #0004}
+.ks-search>span{color:#8c998e}
+.ks-search input{color:#f4f5f1!important}
+.ks-search input::placeholder{color:#68736b}
+.ks-search button,.ks-discover-form>button{background:#c4f36b;color:#10150d;transition:transform .22s,box-shadow .22s,background .22s}
+.ks-search button:hover,.ks-discover-form>button:hover{background:#d4ff83;box-shadow:0 7px 22px #c4f36b22;transform:translateY(-1px)}
+.ks-art-glow{background:#91c64b;opacity:.14;filter:blur(70px)}
+.ks-art-note{background:#c4f36b;color:#10150d;box-shadow:0 35px 80px #0008}
+.ks-art-note small{color:#3e4a25}
+.ks-art-orbit{border-color:#c4f36b35}
+.ks-art-symbol{color:#c4f36b55}
+.ks-section,.ks-discover{border-color:#ffffff16}
+.ks-section-head p{color:#89948b}
+.ks-section-mark{color:#68736b}
+.ks-section-head>button{border-color:#ffffff25;color:#c4cfc5;background:#111613;transition:all .22s}
+.ks-section-head>button:hover{border-color:#c4f36b88;color:#c4f36b;background:#c4f36b0b}
+.ks-game-rail{scrollbar-color:#44513c transparent;scroll-behavior:smooth}
+.ks-game-card{color:#f4f5f1;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.ks-game-card:hover{transform:translateY(-4px)}
+.ks-poster{background:#141a16;box-shadow:0 12px 30px #0005;border:1px solid #ffffff12}
+.ks-poster img{transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .35s}
+.ks-game-card:hover .ks-poster img{filter:brightness(1.08)}
+.ks-card-index{background:#090b0ae8;color:#f4f5f1}
+.ks-score{background:#c4f36b;color:#10150d;box-shadow:0 4px 15px #0007}
+.ks-no-poster{color:#768278}
+.ks-game-info strong{color:#f4f5f1}
+.ks-game-info>span{color:#89948b}
+.ks-rating-line small{color:#d4f59b;background:#c4f36b14;border:1px solid #c4f36b30}
+.ks-empty{color:#89948b}
+.ks-discover-form{background:#111613;border-color:#ffffff17;box-shadow:0 18px 55px #0005}
+.ks-discover-form label{color:#f4f5f1}
+.ks-discover-form textarea{background:#090d0a!important;color:#f4f5f1!important;border-color:#303a32!important}
+.ks-discover-form textarea:focus{border-color:#c4f36b88!important;box-shadow:0 0 0 3px #c4f36b12}
+.ks-discover-form textarea::placeholder{color:#68736b}
+.ks-prompt-chips button{border-color:#ffffff24;color:#aeb8af;background:#111613}
+.ks-prompt-chips button:hover{background:#c4f36b12;border-color:#c4f36b66;color:#d7f6a1}
+.ks-bottom-links{border-color:#ffffff14}
+.ks-bottom-links>a{background:#111613;border-color:#ffffff17;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
+.ks-bottom-links>a:hover{transform:translateY(-5px);background:#151e17;border-color:#c4f36b55;box-shadow:0 15px 35px #0004}
+.ks-bottom-links span,.ks-bottom-links small{color:#c4f36b}
+.ks-footer{border-color:#ffffff16;color:#89948b}
+.ks-footer .ks-brand{color:#f4f5f1}
+.ks-inline-message{color:#ffb58f}
+.global-mobile-nav{background:#090b0af2!important;border-color:#ffffff18!important}
+.global-mobile-nav-item{color:#7d887f!important}
+.global-mobile-nav-active{color:#c4f36b!important}
+.gv-page{background:radial-gradient(ellipse at 85% 0%,#263a2519,transparent 34%),#090b0a!important;color:#f4f5f1!important}
+.gv-page .text-white{color:#f4f5f1!important}
+.gv-page .text-black{color:#10150d!important}
+.gv-page .bg-white{background:#c4f36b!important;color:#10150d!important}
+.gv-page .sticky{background:#090b0af2!important}
+.gv-page input,.gv-page textarea,.gv-page select{background:#101612!important;color:#f4f5f1!important;border-color:#303a32!important}
+.gv-page input::placeholder,.gv-page textarea::placeholder{color:#68736b!important}
+.gv-page .rounded-xl.border,.gv-page .rounded-2xl.border{box-shadow:0 14px 45px #0003}
+.ks-auth-screen{background:radial-gradient(ellipse at 50% 0%,#263b261f,transparent 55%),#090b0a!important;color:#f4f5f1}
+.ks-auth-panel{background:#111613!important;border:1px solid #ffffff18!important;border-radius:20px!important;box-shadow:0 25px 80px #0007}
+.ks-auth-panel h1{color:#f4f5f1}
+.ks-auth-panel label{color:#e2e9e2}
+.ks-auth-panel input{background:#090d0a!important;color:#f4f5f1!important;border-color:#303a32!important}
+.ks-auth-panel input:focus{border-color:#c4f36b88!important;box-shadow:0 0 0 3px #c4f36b12}
+.ks-auth-panel button[type=submit]{background:#c4f36b!important;color:#10150d!important;transition:transform .2s,box-shadow .2s}
+.ks-auth-panel button[type=submit]:hover{box-shadow:0 8px 24px #c4f36b22;transform:translateY(-1px)}
+@media(hover:hover){.ks-game-card:hover .ks-poster{box-shadow:0 20px 42px #0008}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ks-shell *,.ks-auth-screen *{animation:none!important;transition:none!important}}
