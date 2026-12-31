@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { type CSSProperties, type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Game = { id:number; name:string; summary:string|null; releaseDate:string|null; coverUrl:string|null; genres:string[]; themes?:string[]; metacritic:number|null };
@@ -24,7 +24,7 @@ function Brand(){return <Link href="/" className="ks-brand" aria-label="كشكو
 
 function GameCard({game,index=0}:{game:Game;index?:number}) {
   const year=game.releaseDate?new Date(game.releaseDate).getUTCFullYear():null;
-  return <Link href={"/games/"+game.id} className="ks-game-card" style={{"--card-index":index} as React.CSSProperties}>
+  return <Link href={"/games/"+game.id} className="ks-game-card" style={{"--card-index":index} as CSSProperties}>
     <div className="ks-poster">
       {game.coverUrl?<img src={game.coverUrl} alt={game.name} loading="lazy"/>:<div className="ks-no-poster">KASHKOOL</div>}
       <span className="ks-card-index">{String(index+1).padStart(2,"0")}</span>
@@ -35,7 +35,7 @@ function GameCard({game,index=0}:{game:Game;index?:number}) {
   </Link>;
 }
 
-function SectionHeading({eyebrow,title,description,action}:{eyebrow:string;title:string;description?:string;action?:React.ReactNode}) {
+function SectionHeading({eyebrow,title,description,action}:{eyebrow:string;title:string;description?:string;action?:ReactNode}) {
   return <div className="ks-section-head"><div><span className="ks-overline">{eyebrow}</span><h2>{title}</h2>{description&&<p>{description}</p>}</div>{action}</div>;
 }
 
