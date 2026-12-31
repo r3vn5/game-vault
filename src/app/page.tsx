@@ -7,7 +7,7 @@ type Game = { id:number; name:string; summary:string|null; releaseDate:string|nu
 
 const nav = [
   { href:"/", label:"الرئيسية" },
-  { href:"/#discover", label:"استكشف" },
+  { href:"/explore", label:"استكشف" },
   { href:"/profile", label:"مكتبتي" },
   { href:"/friends", label:"المجتمع" },
 ];
@@ -122,7 +122,7 @@ export default function Home(){
     <section className="ks-quick-links" aria-label="اختصارات كشكول">
       <Link href="/profile"><span className="ks-quick-icon">▤</span><span><b>مكتبتك</b><small>كل ألعابك بمكان واحد</small></span><i>↗</i></Link>
       <Link href="/friends"><span className="ks-quick-icon">◎</span><span><b>مجتمع اللاعبين</b><small>أصدقاء وتقييمات وقوائم</small></span><i>↗</i></Link>
-      <Link href="/#discover"><span className="ks-quick-icon">⌕</span><span><b>اكتشف لعبة</b><small>ابحث حسب ذوقك</small></span><i>↗</i></Link>
+      <Link href="/explore"><span className="ks-quick-icon">⌕</span><span><b>اكتشف لعبة</b><small>ابحث حسب ذوقك</small></span><i>↗</i></Link>
     </section>
 
     {games.length>0&&<section className="ks-section ks-results"><SectionHeading eyebrow="SEARCH / RESULTS" title="نتائج البحث" action={<button type="button" onClick={()=>{setGames([]);setQuery("");}}>إغلاق ×</button>}/><div className="ks-game-grid">{games.map((g,i)=><GameCard key={g.id} game={g} index={i}/>)}</div></section>}
