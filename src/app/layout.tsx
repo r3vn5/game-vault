@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Game Vault — Your Personal Game Journal",
-  description: "اكتشف الألعاب، ابنِ مكتبتك، قيّم تجاربك وشاركها مع أصدقائك.",
+  title: "كشكول — دفتر اكتشافات اللاعب",
+  description: "كشكولك الشخصي للألعاب: اكتشف تجارب تستحق، رتّب مكتبتك، وشارك تقييماتك مع أصدقائك.",
 };
 
 export default function RootLayout({
