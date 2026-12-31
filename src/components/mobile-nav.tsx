@@ -7,8 +7,9 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/", label: "الرئيسية", icon: "⌂" },
   { href: "/profile", label: "مكتبتي", icon: "▤" },
-  { href: "/friends", label: "الأصدقاء", icon: "♧" },
-  { href: "/following", label: "المتابعة", icon: "◎" },
+  { href: "/friends", label: "المجتمع", icon: "♧" },
+  { href: "/explore", label: "استكشف", icon: "⌕" },
+
   { href: "/messages", label: "الرسائل", icon: "✉" },
   { href: "/updates", label: "التحديثات", icon: "↗" },
 ];
