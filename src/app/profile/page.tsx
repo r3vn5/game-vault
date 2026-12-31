@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
@@ -62,7 +62,7 @@ export default function ProfilePage() {
   const hours=library.reduce((sum,g)=>sum+(g.hours||0),0);
   const ratings=library.map(g=>g.rating).filter((x):x is number=>x!==null&&x>0);
   const avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
-  const visible=useMemo(()=>library.filter(g=>(tab==="all"||g.status===tab)&&g.game.name.toLowerCase().includes(libraryQuery.trim().toLowerCase())).sort((a,b)=>sort==="name"?a.game.name.localeCompare(b.game.name):sort==="rating"?(b.rating??-1)-(a.rating??-1):sort==="hours"?(b.hours??0)-(a.hours??0):library.indexOf(b)-library.indexOf(a)),[library,tab,libraryQuery,sort]);
+  const visible=library.filter(g=>(tab==="all"||g.status===tab)&&g.game.name.toLowerCase().includes(libraryQuery.trim().toLowerCase())).sort((a,b)=>sort==="name"?a.game.name.localeCompare(b.game.name):sort==="rating"?(b.rating??-1)-(a.rating??-1):sort==="hours"?(b.hours??0)-(a.hours??0):library.indexOf(b)-library.indexOf(a));
 
   return <main className="gv-page min-h-screen bg-[var(--color-bg-primary)] pb-20">
     <div className="max-w-5xl mx-auto px-4 pt-6 flex justify-between"><Link href="/" className="text-sm text-[var(--color-text-secondary)]">← الرئيسية</Link><div className="flex gap-4"><Link href="/friends" className="text-sm text-[var(--color-accent)]">الأصدقاء</Link><Link href="/following" className="text-sm text-[var(--color-accent)]">المتابعة</Link><Link href="/messages" className="text-sm text-[var(--color-accent)]">الرسائل</Link><button onClick={signOut} className="text-sm text-red-400">تسجيل الخروج</button></div></div>
