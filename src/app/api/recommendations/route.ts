@@ -2,10 +2,9 @@ import { connection, NextResponse } from "next/server";
 import { getRecommendedGames } from "@/lib/games/providers";
 
 export async function GET() {
+  // Keep this outside the try/catch: Next uses the connection() rejection as a prerender bailout.
+  await connection();
   try {
-    // Defer external IGDB/RAWG requests until an actual HTTP request arrives.
-    await connection();
-
     const games = await getRecommendedGames();
     return NextResponse.json(
       { games },
