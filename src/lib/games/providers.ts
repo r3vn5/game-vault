@@ -183,3 +183,37 @@ export async function getRawgDetails(rawgId: number) {
     esrb_rating?: { name?: string }; playtime?: number;
   }>;
 }
+
+
+type RecommendationRawg = {id:number;name:string;released?:string;background_image?:string;rating?:number;ratings_count?:number;metacritic?:number;metacritic_url?:string;genres?:{name:string}[]};
+export async function getRecommendedGames(){
+ const fields="name,slug,summary,first_release_date,cover.image_id,artworks.image_id,genres.name,themes.name,rating,rating_count,aggregated_rating,aggregated_rating_count";
+ const [igdbGames,rawgPayload]=await Promise.all([
+  igdbRequest<IgdbGame[]>("games",`fields ${fields}; where rating > 75 & rating_count > 100; sort rating desc; limit 36;`),
+  (async()=>{const url=new URL("https://api.rawg.io/api/games");url.searchParams.set("key",requiredEnv("RAWG_API_KEY"));url.searchParams.set("ordering","-metacritic");url.searchParams.set("page_size","40");const response=await fetch(url,{next:{revalidate:21600}});if(!response.ok)throw new Error("RAWG recommendations unavailable.");return response.json() as Promise<{results?:RecommendationRawg[]}>;})()
+ ]);
+ const rawgGames=rawgPayload.results??[];
+ const saved=await Promise.all(igdbGames.map(async game=>{
+  const rawg=rawgGames.find(item=>normalizeName(item.name)===normalizeName(game.name));
+  const releaseDate=game.first_release_date?new Date(game.first_release_date*1000):rawg?.released?new Date(rawg.released):null;
+  const genres=game.genres?.map(x=>x.name)??rawg?.genres?.map(x=>x.name)??[];
+  const coverUrl=imageUrl(game.cover?.image_id,"t_cover_big")??rawg?.background_image??null;
+  const row=await db.game.upsert({where:{igdbId:game.id},create:{
+   name:game.name,igdbId:game.id,slug:game.slug??null,summary:cleanText(game.summary),releaseDate,coverUrl,
+   backgroundImage:imageUrl(game.artworks?.[0]?.image_id)??rawg?.background_image??null,rating:rawg?.rating??null,
+   metacritic:rawg?.metacritic??null,metacriticUrl:rawg?.metacritic_url??null,genres:JSON.stringify(genres),
+   themes:JSON.stringify(game.themes?.map(x=>x.name)??[]),igdbRating:game.rating??null,igdbRatingCount:game.rating_count??null,
+   igdbAggregatedRating:game.aggregated_rating??null,igdbAggregatedRatingCount:game.aggregated_rating_count??null,
+   rawgId:rawg?.id??null,rawgRating:rawg?.rating??null,rawgRatingCount:rawg?.ratings_count??null
+  },update:{
+   slug:game.slug??undefined,summary:cleanText(game.summary)??undefined,releaseDate:releaseDate??undefined,coverUrl:coverUrl??undefined,
+   backgroundImage:imageUrl(game.artworks?.[0]?.image_id)??rawg?.background_image??undefined,rating:rawg?.rating??undefined,
+   metacritic:rawg?.metacritic??undefined,metacriticUrl:rawg?.metacritic_url??undefined,genres:JSON.stringify(genres),
+   themes:JSON.stringify(game.themes?.map(x=>x.name)??[]),igdbRating:game.rating??null,igdbRatingCount:game.rating_count??null,
+   igdbAggregatedRating:game.aggregated_rating??null,igdbAggregatedRatingCount:game.aggregated_rating_count??null,
+   rawgRating:rawg?.rating??null,rawgRatingCount:rawg?.ratings_count??null
+  }});
+  return {id:row.id,name:row.name,summary:row.summary,releaseDate:row.releaseDate?.toISOString()??null,coverUrl:row.coverUrl,genres,themes:game.themes?.map(x=>x.name)??[],metacritic:row.metacritic,igdbRating:row.igdbRating,rawgRating:row.rawgRating};
+ }));
+ return saved.sort((a,b)=>(b.metacritic??0)-(a.metacritic??0)||(b.igdbRating??0)-(a.igdbRating??0)).slice(0,18);
+}
