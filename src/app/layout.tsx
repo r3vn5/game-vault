@@ -27,6 +27,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-screen flex flex-col">
+        <SiteHeader />
         {children}
         <MobileNav />
       </body>
