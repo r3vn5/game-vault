@@ -8,6 +8,17 @@ import { authClient } from "@/lib/auth/client";
 
 type Mode = "signin" | "signup" | "verify" | "forgot" | "reset";
 
+// Show a readable reason and keep the provider's code so failures can be diagnosed.
+function explain(error: { message?: string; code?: string; status?: number }, fallback: string) {
+  const raw = `${error.code ?? ""} ${error.message ?? ""}`;
+  const text = /already.?exists|already registered/i.test(raw) ? "هذا البريد مسجّل من قبل. سجّل الدخول أو استعد كلمة المرور."
+    : /origin/i.test(raw) ? "رابط الموقع هذا غير مضاف إلى النطاقات الموثوقة في Neon Auth."
+    : /password/i.test(raw) && /short|weak|long|compromised/i.test(raw) ? "كلمة المرور ضعيفة أو غير مقبولة."
+    : error.status === 429 ? "محاولات كثيرة. انتظر قليلاً."
+    : fallback;
+  return `${text} (${error.status ?? "?"} ${error.code || error.message || "unknown"})`;
+}
+
 function AuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,7 +37,9 @@ function AuthForm() {
     try {
       if (mode === "signup") {
         const result = await authClient.signUp.email({ name: name.trim(), email: email.trim().toLowerCase(), password });
-        if (result.error) throw new Error(result.error.message || "تعذر إنشاء الحساب");
+        if (result.error) throw new Error(explain(result.error, "تعذر إنشاء الحساب"));
+        // With email verification off, sign-up already returns a session and no code is sent.
+        if (result.data?.token) { router.replace("/profile"); router.refresh(); return; }
         setMode("verify");
         setNotice("أرسلنا رمز تأكيد إلى بريدك الإلكتروني. أدخل الرمز لإكمال التسجيل.");
       } else if (mode === "signin") {

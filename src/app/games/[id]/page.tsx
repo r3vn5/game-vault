@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import GameCollections from "@/components/game-collections";
 
 type GameDetails = {
   id: number; igdbId: number | null; rawgId: number | null; slug: string | null;
@@ -189,6 +190,7 @@ function GameContent() {
       </div>
 
       <aside>
+        <GameCollections gameId={game.id} />
         <div className="sticky top-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5 space-y-4">
           <h2 className="font-bold text-white text-lg">مكتبتي</h2>
           {entry && <p className="text-xs text-[var(--color-accent)]">اللعبة محفوظة في مكتبتك</p>}

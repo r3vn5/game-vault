@@ -3,19 +3,21 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/lib/i18n";
 
 const items = [
-  { href: "/", label: "الرئيسية", icon: "⌂" },
-  { href: "/profile", label: "مكتبتي", icon: "▤" },
-  { href: "/friends", label: "المجتمع", icon: "♧" },
-  { href: "/explore", label: "استكشف", icon: "⌕" },
+  { href: "/", label: "الرئيسية", en: "Home", icon: "⌂" },
+  { href: "/profile", label: "مكتبتي", en: "Profile", icon: "▤" },
+  { href: "/friends", label: "المجتمع", en: "Community", icon: "♧" },
+  { href: "/explore", label: "استكشف", en: "Explore", icon: "⌕" },
 
-  { href: "/messages", label: "الرسائل", icon: "✉" },
-  { href: "/updates", label: "التحديثات", icon: "↗" },
+  { href: "/messages", label: "الرسائل", en: "Messages", icon: "✉" },
+  { href: "/updates", label: "التحديثات", en: "Updates", icon: "↗" },
 ];
 
 function MobileNavContent() {
   const pathname = usePathname();
+  const { tr } = useLang();
   if (pathname.startsWith("/auth")) return null;
 
   return (
@@ -25,7 +27,7 @@ function MobileNavContent() {
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "global-mobile-nav-item global-mobile-nav-active" : "global-mobile-nav-item"}>
             <span aria-hidden="true">{item.icon}</span>
-            <small>{item.label}</small>
+            <small>{tr(item.label, item.en)}</small>
           </Link>
         );
       })}

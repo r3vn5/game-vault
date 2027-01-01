@@ -58,13 +58,15 @@ async function igdbRequest<T>(endpoint: string, body: string): Promise<T> {
   if (!response.ok) throw new Error(`IGDB request failed (${response.status}).`);
   return response.json() as Promise<T>;
 }
-async function rawgSearch(term: string): Promise<RawgGame[]> {
+async function rawgSearch(term: string, page = 1): Promise<RawgGame[]> {
   const url = new URL("https://api.rawg.io/api/games");
   url.searchParams.set("key", requiredEnv("RAWG_API_KEY"));
   url.searchParams.set("search", term);
   url.searchParams.set("search_precise", "true");
-  url.searchParams.set("page_size", "30");
+  url.searchParams.set("page_size", "40");
+  url.searchParams.set("page", String(page));
   const response = await fetch(url, { next: { revalidate: 3600 } });
+  if (response.status === 404) return [];
   if (!response.ok) throw new Error(`RAWG request failed (${response.status}). Check RAWG_API_KEY.`);
   const payload = await response.json() as { results?: RawgGame[] };
   return payload.results ?? [];
@@ -76,7 +78,9 @@ function matchRawg(game: IgdbGame, candidates: RawgGame[], usedIds: Set<number>)
   return null;
 }
 
-export async function searchAndSaveGames(term: string) {
+export const SEARCH_PAGE = 40;
+
+export async function searchAndSaveGames(term: string, page = 1) {
   const safeTerm = term.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ");
   const fields = [
     "name", "slug", "summary", "storyline", "first_release_date", "cover.image_id", "artworks.image_id",
@@ -87,11 +91,16 @@ export async function searchAndSaveGames(term: string) {
     "websites.url", "websites.category", "franchises.name", "collections.name",
   ].join(",");
   const [igdbGames, rawgGames] = await Promise.all([
-    igdbRequest<IgdbGame[]>("games", `search "${safeTerm}"; fields ${fields}; limit 24;`),
-    rawgSearch(term),
+    igdbRequest<IgdbGame[]>("games", `search "${safeTerm}"; fields ${fields}; limit ${SEARCH_PAGE}; offset ${(page - 1) * SEARCH_PAGE};`),
+    rawgSearch(term, page),
   ]);
   const usedRawgIds = new Set<number>();
-  return Promise.all(igdbGames.map(async (game) => {
+  // Look up a limited number of unmatched titles one by one to fill in more Metacritic scores.
+  const names = new Set(rawgGames.map((item) => normalizeName(item.name)));
+  const missing = igdbGames.filter((game) => !names.has(normalizeName(game.name))).slice(0, 10);
+  const extra = await Promise.all(missing.map((game) => rawgSearch(game.name).catch(() => [])));
+  extra.forEach((found) => rawgGames.push(...found));
+  const saveOne = async (game: IgdbGame) => {
     let rawg = matchRawg(game, rawgGames, usedRawgIds);
     // Reuse legacy RAWG-only rows instead of inserting a second row with the same unique rawgId.
     if (rawg) {
@@ -170,7 +179,11 @@ export async function searchAndSaveGames(term: string) {
       rating: saved.rating, metacritic: saved.metacritic, igdbRating: saved.igdbRating,
       rawgRating: saved.rawgRating, genres: JSON.parse(saved.genres || "[]"),
     };
-  }));
+  };
+  // Small batches so 40 results don't exhaust the database connection pool.
+  const results: Awaited<ReturnType<typeof saveOne>>[] = [];
+  for (let i = 0; i < igdbGames.length; i += 5) results.push(...await Promise.all(igdbGames.slice(i, i + 5).map(saveOne)));
+  return results;
 }
 
 export async function getRawgDetails(rawgId: number) {

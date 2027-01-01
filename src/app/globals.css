@@ -347,3 +347,41 @@ body{background:#090b0a;color:#f4f5f1}
 .ks-game-card,.ks-editorial-card{will-change:transform}
 ::selection{background:#c4f36b;color:#101510}
 @media(prefers-reduced-motion:reduce){.gv-page,.ks-sub-header{animation:none}}
+
+.ks-lang{border:1px solid #ffffff33;border-radius:6px;padding:2px 9px;background:transparent;color:inherit;cursor:pointer}
+.lb{min-height:100vh;background:#14181c;color:#9ab;padding-bottom:90px}
+.lb h1,.lb h3{color:#fff;margin:0}
+.lb h2{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;border-bottom:1px solid #456;padding-bottom:6px;margin:30px 0 14px}
+.lb h2 small{margin-inline-start:auto;color:#00e054}
+.lb-banner{height:240px;overflow:hidden;mask-image:linear-gradient(#000 55%,transparent)}.lb-banner img{width:100%;height:100%;object-fit:cover}
+.lb-wrap{max-width:960px;margin:auto;padding:24px 16px}
+.lb-head{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.lb-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #456}
+.lb-who{flex:1;min-width:200px}.lb-who h1{font-size:28px;font-weight:800}.lb-who p{margin:4px 0;font-size:14px}
+.lb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lb-btn{background:#456;color:#fff;border:0;border-radius:4px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}.lb-btn:disabled{opacity:.5}
+.lb-link{background:none;border:0;color:#789;font-size:11px;cursor:pointer;padding:2px}.lb-link:hover{color:#fff}
+.lb-counts{display:flex;flex-wrap:wrap;margin:0}.lb-counts div{padding:0 14px;text-align:center;border-inline-start:1px solid #345}.lb-counts div:first-child{border:0}.lb-counts dt{color:#fff;font-size:22px;font-weight:800}.lb-counts dd{margin:0;font-size:10px;text-transform:uppercase}
+.lb-tabs,.lb-filters{display:flex;gap:4px;overflow-x:auto;margin-top:22px}
+.lb-tabs{justify-content:center;border:1px solid #345;border-radius:4px}
+.lb-tabs button,.lb-filters button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;padding:10px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.lb-tabs button.on,.lb-filters button.on{color:#fff;border-bottom-color:#00e054}
+.lb-filters{margin-bottom:16px}
+.lb-cols{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px}
+.lb-favs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.lb-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lb-item{min-width:0;text-align:center}
+.lb-poster{position:relative;display:block;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#2c3440;border:1px solid #ffffff26}.lb-poster:hover{border:2px solid #00e054}
+.lb-poster img{width:100%;height:100%;object-fit:cover}.lb-poster span{display:grid;place-items:center;height:100%;padding:6px;font-size:11px;color:#fff}
+.lb-mc{position:absolute;top:4px;inset-inline-end:4px;background:#000c;color:#00e054;border-radius:3px;font-size:10px;padding:1px 5px}
+.lb-mini .lb-mc{display:none}
+.lb-slot{aspect-ratio:2/3;border-radius:4px;background:#1f252c;border:1px dashed #456;display:grid;place-items:center;font-size:24px}.lb-slot a{display:grid;place-items:center;width:100%;height:100%}
+.lb-note{margin:4px 0 0;font-size:11px}.lb-stars{color:#00e054;letter-spacing:1px}
+.lb-review{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #2c3440}.lb-review>.lb-item{width:70px;flex:none}.lb-review p{margin:6px 0 0;font-size:14px;line-height:1.8}
+.lb-histo{display:flex;align-items:flex-end;gap:2px;height:70px}.lb-histo i{flex:1;min-height:2px;background:#456}
+.lb-genre{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #2c3440}
+.lb-empty{text-align:center;padding:36px;font-size:13px}
+.lb-form{display:flex;gap:8px;margin-top:20px}.lb-form input,.lb input,.lb textarea,.lb select{background:#2c3440;border:1px solid #456;border-radius:4px;color:#fff;padding:8px 10px;min-width:0}.lb-form input{flex:1}
+.lb-edit{display:grid;gap:12px;margin-top:20px;background:#1f252c;padding:16px;border-radius:6px}.lb-edit label{display:grid;gap:6px;font-size:12px}
+@media(max-width:760px){.lb-cols{grid-template-columns:1fr}.lb-counts{width:100%;justify-content:center}.lb-banner{height:150px}.lb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

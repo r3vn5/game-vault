@@ -4,7 +4,7 @@ import { getAuth } from "@/lib/auth/server";
 export default function proxy(request: NextRequest) {
   return getAuth().middleware({
     loginUrl: "/auth",
-    publicRoutes: ["/", "/auth"],
+    publicRoutes: ["/", "/auth", "/users", "/api/users"],
   })(request);
 }
 

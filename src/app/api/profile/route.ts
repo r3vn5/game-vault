@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getCollections } from "@/lib/profile";
 
 export async function GET() {
   try {
@@ -11,7 +12,7 @@ export async function GET() {
       where: { id: currentUser.id },
       include: { library: { include: { game: true }, orderBy: { id: "desc" } } },
     });
-    return NextResponse.json({ user });
+    return NextResponse.json({ user, ...(await getCollections(currentUser.id)) });
   } catch (error) {
     console.error("Profile fetch error:", error);
     return NextResponse.json({ error: "تعذر جلب الملف الشخصي" }, { status: 500 });
@@ -24,6 +25,10 @@ export async function POST(request: NextRequest) {
     if (!currentUser) return NextResponse.json({ error: "يجب تسجيل الدخول" }, { status: 401 });
 
     const body = await request.json();
+    if (typeof body.isPublic === "boolean") {
+      await db.profileSettings.upsert({ where: { userId: currentUser.id }, create: { userId: currentUser.id, isPublic: body.isPublic }, update: { isPublic: body.isPublic } });
+      return NextResponse.json({ success: true });
+    }
     const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : null;
     const image = typeof body.image === "string" ? body.image : null;
     const banner = typeof body.banner === "string" ? body.banner : null;

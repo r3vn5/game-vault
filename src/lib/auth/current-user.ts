@@ -8,7 +8,7 @@ export async function getCurrentUser() {
 
   return db.user.upsert({
     where: { email: identity.email },
-    update: { name: identity.name ?? undefined, image: identity.image ?? undefined },
+    update: {},
     create: {
       email: identity.email,
       name: identity.name ?? null,

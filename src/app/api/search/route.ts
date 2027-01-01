@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchAndSaveGames } from "@/lib/games/providers";
+import { SEARCH_PAGE, searchAndSaveGames } from "@/lib/games/providers";
 
 
 export async function GET(request: NextRequest) {
@@ -7,8 +7,9 @@ export async function GET(request: NextRequest) {
   if (term.length < 2) return NextResponse.json({ games: [] });
   if (term.length > 80) return NextResponse.json({ error: "عبارة البحث طويلة جداً." }, { status: 400 });
   try {
-    const games = await searchAndSaveGames(term);
-    return NextResponse.json({ games, sources: { igdb: "IGDB", rawg: "RAWG" } }, {
+    const page = Math.min(10, Math.max(1, Math.floor(Number(request.nextUrl.searchParams.get("page"))) || 1));
+    const games = await searchAndSaveGames(term, page);
+    return NextResponse.json({ games, hasMore: games.length === SEARCH_PAGE, sources: { igdb: "IGDB", rawg: "RAWG" } }, {
       headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" },
     });
   } catch (error) {
